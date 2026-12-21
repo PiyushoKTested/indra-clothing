@@ -1975,3 +1975,40 @@ header nav a {
     border-radius: 13px !important;
   }
 }
+
+
+/* HOMEPAGE COLLECTION VIDEOS */
+.home-video-edit {
+  background: #f7f1e9;
+  padding-top: clamp(60px, 8vw, 100px);
+  padding-bottom: clamp(65px, 8vw, 105px);
+}
+.home-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 36px);
+}
+.home-video-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(74,21,43,.13);
+  border-radius: 15px;
+  background: #fbf7f0;
+  box-shadow: 0 10px 28px rgba(55,35,25,.09);
+}
+.home-video-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: #e8ded2;
+}
+.home-video-card h3 {
+  padding: 17px 20px 19px;
+  font-family: var(--serif);
+  font-size: clamp(19px, 2vw, 26px);
+}
+@media (max-width: 650px) {
+  .home-video-grid { grid-template-columns: 1fr; gap: 20px; }
+  .home-video-card video { aspect-ratio: 4 / 4.5; }
+}
