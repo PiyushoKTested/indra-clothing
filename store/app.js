@@ -139,10 +139,10 @@ const text = {
   ]
 };
 
-// COLLECTION VIDEOS: play in sequence and pause when scrolled away
+// COLLECTION VIDEOS: only one video plays at a time
 function setupCollectionVideos() {
   const section = $('.home-video-edit');
-  if (!section || !('IntersectionObserver' in window)) return;
+  if (!section) return;
 
   const videos = [...section.querySelectorAll('video')];
   if (!videos.length) return;
@@ -158,30 +158,54 @@ function setupCollectionVideos() {
 
   const playCurrent = () => {
     if (!visible || !videos[current]) return;
+
     videos.forEach((video, index) => {
       if (index !== current) video.pause();
     });
+
     const playback = videos[current].play();
+
     if (playback && typeof playback.catch === 'function') {
       playback.catch(() => {});
     }
   };
 
+  // Handle manual Play buttons too
   videos.forEach((video, index) => {
+
+    video.addEventListener('play', () => {
+      current = index;
+
+      videos.forEach((other, otherIndex) => {
+        if (otherIndex !== index) {
+          other.pause();
+        }
+      });
+    });
+
+    // Play the next video when the current one ends
     video.addEventListener('ended', () => {
       if (!visible || index !== current) return;
+
       if (current < videos.length - 1) {
-        current += 1;
+        current++;
         playCurrent();
       }
     });
   });
 
+  // Pause all videos when scrolled away
   const observer = new IntersectionObserver(entries => {
     const entry = entries[0];
-    visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
-    if (visible) playCurrent();
-    else videos.forEach(video => video.pause());
+
+    visible = entry.isIntersecting &&
+              entry.intersectionRatio >= 0.35;
+
+    if (visible) {
+      playCurrent();
+    } else {
+      videos.forEach(video => video.pause());
+    }
   }, { threshold: [0, 0.35, 0.6] });
 
   observer.observe(section);
