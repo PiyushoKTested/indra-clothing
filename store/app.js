@@ -375,11 +375,11 @@ function route() {
         <div class="home-video-grid">
           <article class="home-video-card">
             <video src="videos/First%20Video.mp4" muted playsinline controls preload="metadata"></video>
-            <h3>The INDRA Edit</h3>
+            <h3>THE INDRA EDIT</h3>
           </article>
           <article class="home-video-card">
             <video src="videos/Hoodies.mp4" muted playsinline controls preload="metadata"></video>
-            <h3>Hoodie Collection</h3>
+            <h3>HOODIE COLLECTION</h3>
           </article>
         </div>
       </section>
