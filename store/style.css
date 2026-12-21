@@ -1672,3 +1672,171 @@ main#app {
     right: -5%;
   }
 }
+
+
+/* ==========================================
+   INDRA — READABLE NAVIGATION & POLISHED CARDS
+   ========================================== */
+
+/* Make the main navigation comfortably readable */
+header nav {
+  gap: clamp(18px, 2.2vw, 34px);
+}
+
+header nav a {
+  font-size: clamp(12px, .95vw, 14px);
+  letter-spacing: .7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#bagbtn,
+#menu {
+  font-size: 12px;
+  letter-spacing: .7px;
+  padding: 12px 18px;
+}
+
+/* The delivery / trust strip should read like a real store feature */
+.usp {
+  gap: 18px 34px;
+  padding: 23px 6%;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 1.1px;
+}
+
+.usp li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.usp li::before {
+  content: "✦";
+  color: #d9bd91;
+  font-size: 11px;
+}
+
+/* Collection previews: give every image a deliberate, premium frame */
+.home-collections .cat .pic,
+.cat .pic {
+  position: relative;
+  border: 1px solid rgba(74, 21, 43, .13);
+  border-radius: 12px;
+  background: #e8ded2;
+  box-shadow: 0 7px 22px rgba(55, 35, 25, .08);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.home-collections .cat:hover .pic,
+.cat:hover .pic {
+  border-color: rgba(122, 30, 58, .38);
+  box-shadow: 0 16px 34px rgba(55, 35, 25, .15);
+}
+
+.home-collections .cat .pic img,
+.cat .pic img {
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+/* Hoodies / sweaters / other subcategory previews */
+.subcat-card {
+  padding: 0 0 12px;
+  border: 1px solid rgba(74, 21, 43, .12);
+  border-radius: 13px;
+  background: #faf7f1;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(55, 35, 25, .07);
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.subcat-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(122, 30, 58, .38);
+  box-shadow: 0 17px 34px rgba(55, 35, 25, .14);
+}
+
+.subcat-image {
+  margin: 0 0 12px;
+  aspect-ratio: 4 / 4.7;
+  border-radius: 12px 12px 0 0;
+  border: 0;
+  background: linear-gradient(145deg, #eee4d8, #d9c7b5);
+  overflow: hidden;
+}
+
+.subcat-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+}
+
+.subcat-card:hover .subcat-image img {
+  transform: scale(1.045);
+}
+
+.subcat-name {
+  padding: 2px 12px 0;
+  color: #4a152b;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: .2px;
+}
+
+/* Product photos also get a clean edge */
+.card .pic {
+  border: 1px solid rgba(74, 21, 43, .10);
+  border-radius: 10px;
+  background: #e9dfd4;
+  box-shadow: 0 6px 20px rgba(55, 35, 25, .055);
+}
+
+.card .pic img {
+  border-radius: 9px;
+}
+
+/* Mobile readability and spacing */
+@media (max-width: 700px) {
+  header nav a {
+    font-size: 14px;
+    letter-spacing: .4px;
+  }
+
+  .usp {
+    gap: 13px 20px;
+    padding: 19px 5%;
+    font-size: 11px;
+    letter-spacing: .6px;
+  }
+
+  .subcat-name {
+    font-size: 16px;
+  }
+
+  .subcat-card {
+    border-radius: 11px;
+  }
+
+  .subcat-image {
+    border-radius: 10px 10px 0 0;
+  }
+
+  .home-collections .cat .pic,
+  .cat .pic {
+    border-radius: 10px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1050px) {
+  header nav a {
+    font-size: 11px;
+  }
+}
