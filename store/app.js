@@ -315,6 +315,27 @@ function route() {
         </div>
       </section>
 
+      <section class="home-video-edit">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">A CLOSER LOOK</span>
+            <h2>See Our <em>Collection.</em></h2>
+            <p class="section-description">Explore the latest styles and details from INDRA.</p>
+          </div>
+          <a class="text-link" href="#shop">SHOP THE COLLECTION <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="home-video-grid">
+          <article class="home-video-card">
+            <video src="videos/First%20Video.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+            <h3>The INDRA Edit</h3>
+          </article>
+          <article class="home-video-card">
+            <video src="videos/Hoodies.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+            <h3>Hoodie Collection</h3>
+          </article>
+        </div>
+      </section>
+
       ${
         PRODUCTS.length
           ? `
