@@ -260,42 +260,45 @@ function route() {
   else {
     app.innerHTML = `
       <section class="hero">
-
         <div>
-          <h1>Winter Collection</h1>
-
-          <p>Premium styles at affordable prices.</p>
-
-          <a class="btn"
-             href="https://wa.me/${C.whatsappNumber}"
-             target="_blank"
-             rel="noopener">
-            Order on WhatsApp
-          </a>
-
-          <a class="ghost" href="#shop">
-            Browse the shop
-          </a>
+          <span class="hero-kicker">THE WINTER EDIT · INDRA CLOTHING</span>
+          <h1>Your style.<br>Your season.</h1>
+          <p>Thoughtfully picked everyday fashion and winter layers. Find the pieces that feel like you.</p>
+          <a class="btn" href="#shop">EXPLORE THE COLLECTION</a>
+          <a class="ghost" href="#about">Discover INDRA</a>
         </div>
 
         <img
           src="images/hero.jpg"
-          alt="Man wearing a brown winter jacket"
+          alt="Winter fashion from the INDRA CLOTHING collection"
+          fetchpriority="high"
           onerror="this.remove()"
         >
-
       </section>
 
-      <ul class="usp">
-        <li>All India delivery</li>
-        <li>Order on WhatsApp</li>
-        <li>Quality checked</li>
-        <li>Surplus deals</li>
-        <li>Limited stock</li>
+      <ul class="usp" aria-label="Shopping highlights">
+        <li>ALL INDIA DELIVERY</li>
+        <li>ORDER ON WHATSAPP</li>
+        <li>QUALITY CHECKED</li>
+        <li>EVERYDAY STYLE</li>
+        <li>LIMITED FINDS</li>
       </ul>
 
-      <section>
-        <h2>Collections</h2>
+      <section class="home-intro">
+        <span class="section-eyebrow">A NOTE FROM INDRA</span>
+        <h2>Good style is in<br><em>the details.</em></h2>
+        <p>From easy everyday essentials to the layers you reach for all season, explore a considered edit made to fit your style.</p>
+        <a class="text-link" href="#shop">FIND YOUR NEXT FAVOURITE <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="home-collections">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">FIND YOUR FIT</span>
+            <h2>Shop by <em>collection.</em></h2>
+          </div>
+          <a class="text-link" href="#shop">VIEW ALL COLLECTIONS <span aria-hidden="true">↗</span></a>
+        </div>
 
         <div class="rail">
           ${[...CATEGORIES]
@@ -303,11 +306,9 @@ function route() {
             .map(c => `
               <a class="cat"
                  href="#shop/${encodeURIComponent(c)}">
-                ${pic(
-                  { name: c, art: '' },
-                  COVERS[c] || ''
-                )}
-                ${c}
+                ${pic({ name: c, art: '' }, COVERS[c] || '')}
+                <span class="cat-label">${c}</span>
+                <span class="cat-arrow" aria-hidden="true">↗</span>
               </a>
             `)
             .join('')}
@@ -317,8 +318,15 @@ function route() {
       ${
         PRODUCTS.length
           ? `
-            <section>
-              <h2>New arrivals</h2>
+            <section class="home-arrivals">
+              <div class="section-heading">
+                <div>
+                  <span class="section-eyebrow">JUST LANDED</span>
+                  <h2>Fresh finds. <em>New favourites.</em></h2>
+                  <p class="section-description">A few pieces worth a closer look.</p>
+                </div>
+                <a class="text-link" href="#shop">SHOP EVERYTHING <span aria-hidden="true">↗</span></a>
+              </div>
 
               <div class="grid">
                 ${PRODUCTS
@@ -331,6 +339,13 @@ function route() {
           `
           : ''
       }
+
+      <section class="home-promise">
+        <span class="section-eyebrow">THE INDRA WAY</span>
+        <h2>Style should feel<br><em>like you.</em></h2>
+        <p>Explore at your own pace. Found something you love? Our team is just a WhatsApp message away.</p>
+        <a class="btn" href="https://wa.me/${C.whatsappNumber}" target="_blank" rel="noopener">CHAT WITH INDRA</a>
+      </section>
     `;
   }
 
