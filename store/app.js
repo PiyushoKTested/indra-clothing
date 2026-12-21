@@ -139,6 +139,54 @@ const text = {
   ]
 };
 
+// COLLECTION VIDEOS: play in sequence and pause when scrolled away
+function setupCollectionVideos() {
+  const section = $('.home-video-edit');
+  if (!section || !('IntersectionObserver' in window)) return;
+
+  const videos = [...section.querySelectorAll('video')];
+  if (!videos.length) return;
+
+  let current = 0;
+  let visible = false;
+
+  videos.forEach(video => {
+    video.autoplay = false;
+    video.loop = false;
+    video.pause();
+  });
+
+  const playCurrent = () => {
+    if (!visible || !videos[current]) return;
+    videos.forEach((video, index) => {
+      if (index !== current) video.pause();
+    });
+    const playback = videos[current].play();
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch(() => {});
+    }
+  };
+
+  videos.forEach((video, index) => {
+    video.addEventListener('ended', () => {
+      if (!visible || index !== current) return;
+      if (current < videos.length - 1) {
+        current += 1;
+        playCurrent();
+      }
+    });
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    const entry = entries[0];
+    visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+    if (visible) playCurrent();
+    else videos.forEach(video => video.pause());
+  }, { threshold: [0, 0.35, 0.6] });
+
+  observer.observe(section);
+}
+
 // ROUTING
 function route() {
   const [page, raw] = (
@@ -326,11 +374,11 @@ function route() {
         </div>
         <div class="home-video-grid">
           <article class="home-video-card">
-            <video src="videos/First%20Video.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+            <video src="videos/First%20Video.mp4" muted playsinline controls preload="metadata"></video>
             <h3>The INDRA Edit</h3>
           </article>
           <article class="home-video-card">
-            <video src="videos/Hoodies.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+            <video src="videos/Hoodies.mp4" muted playsinline controls preload="metadata"></video>
             <h3>Hoodie Collection</h3>
           </article>
         </div>
@@ -371,6 +419,7 @@ function route() {
   }
 
   scrollTo(0, 0);
+  setupCollectionVideos();
 }
 
 // PRODUCT DETAILS
