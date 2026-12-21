@@ -1,0 +1,112 @@
+
+"""Build the dist/ folder for deployment. Run: python sync.py"""
+import shutil
+import pathlib
+import json
+import re
+import urllib.parse
+
+root = pathlib.Path(__file__).parent
+
+cats = re.findall(
+    r"'([^']+)'",
+    (root / "catalog.js").read_text(encoding="utf-8").split(";")[0]
+)
+
+items = {}
+covers = {}
+subcovers = {}
+
+for cat in cats:
+    for f in sorted((root / "images" / cat).rglob("*")):
+        if f.suffix.lower() not in [".jpg", ".jpeg", ".png", ".webp"]:
+            continue
+
+        url = urllib.parse.quote(f.relative_to(root).as_posix())
+        sub = f.parent.name if f.parent.name != cat else ""
+
+        # Category and subcategory covers
+        if f.stem.lower() == "cover":
+            if sub:
+                subcovers.setdefault(cat, {})[sub] = url
+            else:
+                covers[cat] = url
+            continue
+
+        base = re.sub(r"_\d$", "", f.stem)
+        m = re.match(r"(.*?)\s*-\s*(\d+)$", base)
+
+        name, price = (m[1], int(m[2])) if m else (base, None)
+        key = f"{cat}/{sub}/{base}"
+
+        if key not in items:
+            code = re.sub(
+                r"[^A-Za-z0-9]+", "-", key
+            ).strip("-").upper()
+
+            sizes = (
+                ["28", "30", "32", "34", "36"]
+                if cat in ["Jeans", "Pants"]
+                else ["S", "M", "L", "XL"]
+            )
+
+            items[key] = dict(
+                code=code,
+                name=name,
+                category=cat,
+                sub=sub,
+                price=price,
+                sizes=sizes,
+                images=[],
+                art="",
+                isNew=True
+            )
+
+        items[key]["images"].append(url)
+
+# Automatic category cover fallback
+for cat in cats:
+    first = [p for p in items.values() if p["category"] == cat]
+
+    if first and cat not in covers:
+        covers[cat] = first[0]["images"][0]
+
+# Automatic subcategory cover fallback
+for cat in cats:
+    subs = {}
+
+    for p in items.values():
+        if p["category"] == cat and p["sub"]:
+            subs.setdefault(p["sub"], []).append(p)
+
+    for sub, products in subs.items():
+        if sub not in subcovers.get(cat, {}):
+            subcovers.setdefault(cat, {})[sub] = products[0]["images"][0]
+
+(root / "photos.js").write_text(
+    "// Made by sync.py. Do not edit.\n"
+    f"window.COVERS = {json.dumps(covers)};\n"
+    f"window.SUBCOVERS = {json.dumps(subcovers)};\n"
+    f"const REAL = {json.dumps(list(items.values()))};\n"
+    "window.PRODUCTS = REAL.concat(window.PRODUCTS.filter(p => !REAL.some(r => r.category === p.category)));\n",
+    encoding="utf-8"
+)
+
+dist = root / "dist"
+shutil.rmtree(dist, ignore_errors=True)
+dist.mkdir()
+
+for name in [
+    "index.html",
+    "config.js",
+    "catalog.js",
+    "products.js",
+    "videos.js",
+    "photos.js"
+]:
+    shutil.copy(root / name, dist / name)
+
+for folder in ["images", "store", "videos"]:
+    shutil.copytree(root / folder, dist / folder)
+
+print("Done: dist/ is ready")

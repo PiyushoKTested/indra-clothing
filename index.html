@@ -1,0 +1,213 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>INDRA CLOTHING | Style That Finds You..</title>
+
+  <meta name="description" content="Discover INDRA CLOTHING's premium winter collection of jackets, hoodies, sweaters and more. Explore your style and order directly on WhatsApp.">
+
+  <meta name="theme-color" content="#F1E8DC">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="INDRA CLOTHING | Style That Finds You..">
+  <meta property="og:description" content="Discover premium winter fashion. Style That Finds You..">
+  <meta property="og:image" content="images/logo.png">
+
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="store/style.css">
+</head>
+
+<body>
+
+  <!-- ANNOUNCEMENT BAR -->
+  <div class="announcement-bar">
+    <p>DISCOVER YOUR STYLE &nbsp;·&nbsp; INDRA CLOTHING</p>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header" id="site-header">
+
+    <a href="#home" class="brand-logo" aria-label="INDRA CLOTHING Home">
+      <img
+        src="images/logo.png"
+        alt="INDRA CLOTHING"
+        class="logo"
+        fetchpriority="high"
+      >
+    </a>
+
+    <nav id="nav" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#shop">Collections</a>
+      <a href="#about">Our Story</a>
+      <a href="#shipping">Shipping & Returns</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        id="bagbtn"
+        type="button"
+        aria-label="Shopping bag"
+      >
+        Bag (<b id="count">0</b>)
+      </button>
+
+      <button
+        id="menu"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="menu-label">Menu</span>
+        <span class="menu-icon" aria-hidden="true">☰</span>
+      </button>
+    </div>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app" tabindex="-1">
+
+    <noscript>
+      <p>Please enable JavaScript to explore the INDRA CLOTHING collection.</p>
+    </noscript>
+
+  </main>
+
+  <!-- COLLECTION CTA -->
+  <section class="closing-section" aria-labelledby="closing-title">
+
+    <div class="closing-content">
+      <span class="section-eyebrow">INDRA CLOTHING</span>
+
+      <h2 id="closing-title">
+        Style That <em>Finds You.</em>
+      </h2>
+
+      <p>
+        Discover pieces that make every moment feel special.
+        Find your style, find your INDRA.
+      </p>
+
+      <a href="#shop" class="btn">
+        EXPLORE THE COLLECTION
+      </a>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="footer">
+
+    <div class="footer-main">
+
+      <div class="footer-brand">
+        <a href="#home" aria-label="INDRA CLOTHING Home">
+          <img
+            src="images/logo-light.png"
+            alt="INDRA CLOTHING"
+            width="180"
+            loading="lazy"
+          >
+        </a>
+
+        <p class="footer-tagline">
+          Style That Finds You..
+        </p>
+
+        <p class="footer-description">
+          Discover your style with INDRA CLOTHING.
+          Fashion made to make you feel confident.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h3>Explore</h3>
+        <a href="#home">Home</a>
+        <a href="#shop">Collections</a>
+        <a href="#about">Our Story</a>
+        <a href="#contact">Contact</a>
+      </div>
+
+      <div class="footer-links">
+        <h3>Customer Care</h3>
+        <a href="#shipping">Shipping & Returns</a>
+        <a href="#contact">Get in Touch</a>
+        <a href="#shop">Shop Collection</a>
+      </div>
+
+      <div class="footer-contact">
+        <h3>Visit Our Store</h3>
+
+        <p>
+          Shop No. 36, Karan Singh Market,
+          Techzone 4, Greater Noida, Ghaziabad
+        </p>
+
+        <a
+          class="footer-location"
+          href="https://www.google.com/maps/dir/?api=1&amp;destination=Indra%20Clothing%2C%20Shop%20No.%2036%2C%20Karan%20Singh%20Market%2C%20Techzone%204%2C%20Greater%20Noida"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GET DIRECTIONS ↗
+        </a>
+
+        <p class="footer-whatsapp">
+          Orders on WhatsApp only:
+          <a href="https://wa.me/918527288764" target="_blank" rel="noopener noreferrer">
+            +91 85272 88764
+          </a>
+        </p>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <span id="current-year">2026</span> INDRA CLOTHING. ALL RIGHTS RESERVED.</p>
+      <p>STYLE THAT FINDS YOU..</p>
+    </div>
+
+  </footer>
+
+  <!-- FLOATING WHATSAPP -->
+  <a
+    id="wa"
+    class="whatsapp-float"
+    href="https://wa.me/918527288764"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Contact INDRA CLOTHING on WhatsApp"
+  >
+    WhatsApp
+  </a>
+
+  <!-- NOTIFICATIONS -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- JAVASCRIPT -->
+  <script src="config.js"></script>
+  <script src="catalog.js"></script>
+  <script src="products.js"></script>
+  <script src="photos.js"></script>
+  <script src="videos.js"></script>
+  <script src="store/app.js"></script>
+
+  <script>
+    document.getElementById("current-year").textContent =
+      new Date().getFullYear();
+  </script>
+
+</body>
+</html>
+```

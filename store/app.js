@@ -1,0 +1,581 @@
+
+(() => {
+const $ = s => document.querySelector(s), app = $('#app'), C = window.CONFIG;
+
+const load = k => {
+  try { return JSON.parse(localStorage.getItem(k)) || [] }
+  catch { return [] }
+};
+
+const save = (k, v) => {
+  try { localStorage.setItem(k, JSON.stringify(v)) } catch {}
+};
+
+let bag = load('bag'), liked = load('liked'), sub = '', q = '';
+
+const find = c => PRODUCTS.find(p => p.code === c);
+
+bag = bag.filter(i => find(i.code));
+
+const real = t =>
+  t && !/^(Add |Sample content)/.test(t) ? `<p>${t}</p>` : '';
+
+const toast = m => {
+  const t = $('#toast');
+  t.textContent = m;
+  t.className = 'on';
+  setTimeout(() => t.className = '', 1800);
+};
+
+// Image fallback
+window.fallback = i => {
+  if (i.dataset.art) {
+    i.src = i.dataset.art;
+    i.dataset.art = '';
+  } else {
+    i.remove();
+  }
+};
+
+const pic = (p, src = p.images[0]) => `
+  <div class="pic">
+    <span>${p.name}</span>
+    <img
+      src="${src}"
+      data-art="${p.art || ''}"
+      alt="${p.name}"
+      loading="lazy"
+      onerror="fallback(this)"
+    >
+  </div>
+`;
+
+const wa = text =>
+  window.open(
+    `https://wa.me/${C.whatsappNumber}?text=${encodeURIComponent(text)}`,
+    '_blank',
+    'noopener'
+  );
+
+const card = p => `
+  <div class="card">
+    <button class="open" data-open="${p.code}">
+      ${pic(p)}
+      <b>${p.name}</b><br>
+      ${price(p)}
+    </button>
+    <button
+      class="heart"
+      data-like="${p.code}"
+      aria-label="Save ${p.name}"
+      aria-pressed="${liked.includes(p.code)}"
+    >♥</button>
+  </div>
+`;
+
+const d = document.body.appendChild(
+  document.createElement('dialog')
+);
+
+// PRODUCT GRID
+function grid() {
+  const cat = decodeURIComponent(
+    location.hash.split('/')[1] || ''
+  );
+
+  const list = PRODUCTS.filter(p =>
+    (!cat ||
+      (cat === 'Saved'
+        ? liked.includes(p.code)
+        : p.category === cat
+      )
+    ) &&
+    (!sub || p.sub === sub) &&
+    (p.name + ' ' + p.category + ' ' + p.sub)
+      .toLowerCase()
+      .includes(q.toLowerCase())
+  );
+
+  $('#grid').innerHTML =
+    list.map(card).join('') ||
+    `<p>No pieces listed here yet.
+      <a href="https://wa.me/${C.whatsappNumber}"
+         target="_blank" rel="noopener">
+        Ask us on WhatsApp
+      </a>
+    </p>`;
+}
+
+// INFORMATION PAGES
+const text = {
+  about: [
+    'About Indra Clothing',
+    `<p>Indra Clothing brings you surplus winter wear and everyday styles at affordable prices. Visit us at ${C.address}, or message us on WhatsApp.</p>`
+  ],
+
+  shipping: [
+    'Shipping and returns',
+    '<p>We deliver all over India. Message us on WhatsApp to confirm delivery charges, delivery time and returns before you order.</p>'
+  ],
+
+  contact: [
+    'Contact',
+    `<p>WhatsApp only, no calls.</p>
+     <p>${C.address}</p>
+     <p>
+       <a class="btn"
+          href="https://www.google.com/maps/dir/?api=1&amp;destination=Indra%20Clothing%2C%20Shop%20No.%2036%2C%20Karan%20Singh%20Market%2C%20Techzone%204%2C%20Greater%20Noida"
+          target="_blank" rel="noopener">
+          Get directions
+       </a>
+     </p>
+     <p>
+       <a class="btn"
+          href="https://wa.me/${C.whatsappNumber}"
+          target="_blank" rel="noopener">
+          Chat on WhatsApp
+       </a>
+     </p>`
+  ]
+};
+
+// ROUTING
+function route() {
+  const [page, raw] = (
+    location.hash.slice(1) || 'home'
+  ).split('/');
+
+  const cat = decodeURIComponent(raw || '');
+
+  sub = '';
+
+  $('#nav').classList.remove('open');
+  $('#menu').setAttribute('aria-expanded', 'false');
+
+  if (text[page]) {
+    app.innerHTML = `
+      <section>
+        <h1>${text[page][0]}</h1>
+        ${text[page][1]}
+      </section>
+    `;
+  }
+
+  // SHOP PAGE
+  else if (page === 'shop') {
+
+    const chip = c => `
+      <a class="btn"
+         style="${c === cat
+           ? ''
+           : 'background:#fff;color:#4b2c22'
+         }"
+         href="#shop${c ? '/' + encodeURIComponent(c) : ''}">
+        ${c || 'All'}
+      </a>
+    `;
+
+    // SUBCATEGORY IMAGE CARDS
+    const subCard = s => {
+      const product = PRODUCTS.find(
+        p => p.category === cat && p.sub === s
+      );
+
+      const src =
+        (window.SUBCOVERS?.[cat] || {})[s] ||
+        product?.images?.[0] ||
+        '';
+
+      return `
+        <button
+          class="subcat-card"
+          type="button"
+          data-sub="${s}"
+          aria-pressed="false"
+        >
+          <div class="subcat-image">
+            ${
+              src
+                ? `<img
+                     src="${src}"
+                     alt="${s}"
+                     loading="lazy"
+                     onerror="this.style.display='none'"
+                   >`
+                : `<span>${s}</span>`
+            }
+          </div>
+
+          <span class="subcat-name">${s}</span>
+        </button>
+      `;
+    };
+
+    app.innerHTML = `
+      <section>
+
+        <h1>${cat || 'Shop'}</h1>
+
+        <input
+          id="q"
+          type="search"
+          placeholder="Search jeans, hoodies..."
+          aria-label="Search"
+        >
+
+        <div class="chips">
+          ${['', ...CATEGORIES, 'Saved']
+            .map(chip)
+            .join('')}
+        </div>
+
+        ${
+          (SUBCATEGORIES[cat] || []).length
+            ? `
+              <div class="subcat-grid">
+                ${(SUBCATEGORIES[cat] || [])
+                  .map(subCard)
+                  .join('')}
+              </div>
+            `
+            : ''
+        }
+
+        <div class="grid" id="grid"></div>
+
+      </section>
+    `;
+
+    $('#q').value = q;
+
+    $('#q').oninput = e => {
+      q = e.target.value;
+      grid();
+    };
+
+    grid();
+  }
+
+  // HOMEPAGE
+  else {
+    app.innerHTML = `
+      <section class="hero">
+
+        <div>
+          <h1>Winter Collection</h1>
+
+          <p>Premium styles at affordable prices.</p>
+
+          <a class="btn"
+             href="https://wa.me/${C.whatsappNumber}"
+             target="_blank"
+             rel="noopener">
+            Order on WhatsApp
+          </a>
+
+          <a class="ghost" href="#shop">
+            Browse the shop
+          </a>
+        </div>
+
+        <img
+          src="images/hero.jpg"
+          alt="Man wearing a brown winter jacket"
+          onerror="this.remove()"
+        >
+
+      </section>
+
+      <ul class="usp">
+        <li>All India delivery</li>
+        <li>Order on WhatsApp</li>
+        <li>Quality checked</li>
+        <li>Surplus deals</li>
+        <li>Limited stock</li>
+      </ul>
+
+      <section>
+        <h2>Collections</h2>
+
+        <div class="rail">
+          ${[...CATEGORIES]
+            .sort((a, b) => !COVERS[a] - !COVERS[b])
+            .map(c => `
+              <a class="cat"
+                 href="#shop/${encodeURIComponent(c)}">
+                ${pic(
+                  { name: c, art: '' },
+                  COVERS[c] || ''
+                )}
+                ${c}
+              </a>
+            `)
+            .join('')}
+        </div>
+      </section>
+
+      ${
+        PRODUCTS.length
+          ? `
+            <section>
+              <h2>New arrivals</h2>
+
+              <div class="grid">
+                ${PRODUCTS
+                  .filter(p => p.isNew)
+                  .slice(0, 8)
+                  .map(card)
+                  .join('')}
+              </div>
+            </section>
+          `
+          : ''
+      }
+    `;
+  }
+
+  scrollTo(0, 0);
+}
+
+// PRODUCT DETAILS
+function product(p) {
+  const v = VIDEOS[p.code];
+
+  d.innerHTML = `
+    <button data-close>Close</button>
+
+    <div class="two">
+
+      <div>
+        ${pic(p)}
+
+        <div class="chips">
+          ${p.images.map((s, n) => `
+            <button data-img="${s}">
+              Photo ${n + 1}
+            </button>
+          `).join('')}
+        </div>
+
+        ${v
+          ? `<video src="${v}" controls playsinline></video>`
+          : ''
+        }
+      </div>
+
+      <div>
+        <h2>${p.name}</h2>
+        <h3>${price(p)}</h3>
+
+        <p>Product code: ${p.code}</p>
+
+        ${real(p.description)}
+        ${real(p.measurements)}
+        ${real(p.condition)}
+
+        <p>Choose your size</p>
+
+        <div class="chips">
+          ${p.sizes.map(s => `
+            <button
+              data-size="${s}"
+              aria-pressed="false">
+              ${s}
+            </button>
+          `).join('')}
+        </div>
+
+        <button class="solid" data-add="${p.code}">
+          Add to bag
+        </button>
+
+      </div>
+    </div>
+  `;
+
+  d.showModal();
+}
+
+// SHOPPING BAG
+function showBag() {
+  d.innerHTML = `
+    <button data-close>Close</button>
+
+    <h2>Your bag</h2>
+
+    ${
+      bag.map((i, n) => `
+        <div class="row">
+          <span>
+            ${find(i.code).name}, size ${i.size}
+            <br>
+            ${price(find(i.code))}
+          </span>
+
+          <button data-remove="${n}">
+            Remove
+          </button>
+        </div>
+      `).join('')
+      ||
+      '<p>Your bag is empty. Add a piece and choose its size.</p>'
+    }
+
+    ${
+      bag.length
+        ? '<p><button class="solid" data-send>Order on WhatsApp</button></p>'
+        : ''
+    }
+  `;
+
+  if (!d.open) d.showModal();
+}
+
+// BAG COUNT
+const count = () => {
+  $('#count').textContent = bag.length;
+  save('bag', bag);
+};
+
+// ALL CLICK ACTIONS
+document.addEventListener('click', e => {
+
+  const b = e.target.closest('button');
+
+  if (!b) {
+    if (e.target === d) d.close();
+    return;
+  }
+
+  const k = b.dataset;
+
+  if (b.id === 'menu') {
+    b.setAttribute(
+      'aria-expanded',
+      $('#nav').classList.toggle('open')
+    );
+  }
+
+  else if (b.id === 'bagbtn') {
+    showBag();
+  }
+
+  else if (b.id === 'wa') {
+    wa('Hi Indra Clothing, I have a question.');
+  }
+
+  else if (k.open) {
+    product(find(k.open));
+  }
+
+  else if ('close' in k) {
+    d.close();
+  }
+
+  // SAVED PRODUCTS
+  else if (k.like) {
+    const on = !liked.includes(k.like);
+
+    liked = on
+      ? [...liked, k.like]
+      : liked.filter(c => c !== k.like);
+
+    save('liked', liked);
+
+    b.setAttribute('aria-pressed', on);
+
+    toast(on ? 'Saved' : 'Removed from saved');
+  }
+
+  // SUBCATEGORY FILTER
+  else if ('sub' in k) {
+    sub = sub === k.sub ? '' : k.sub;
+
+    document.querySelectorAll('[data-sub]')
+      .forEach(x => {
+        x.setAttribute(
+          'aria-pressed',
+          x.dataset.sub === sub
+        );
+      });
+
+    grid();
+  }
+
+  // SIZE SELECTION
+  else if (k.size) {
+    d.querySelectorAll('[data-size]')
+      .forEach(x => {
+        x.setAttribute(
+          'aria-pressed',
+          x === b
+        );
+      });
+  }
+
+  // PRODUCT IMAGE SELECTION
+  else if (k.img) {
+    const code = d.querySelector('[data-add]').dataset.add;
+
+    d.querySelector('.pic').outerHTML =
+      pic(find(code), k.img);
+  }
+
+  // ADD TO BAG
+  else if (k.add) {
+    const s = d.querySelector(
+      '[data-size][aria-pressed=true]'
+    );
+
+    if (!s) {
+      return b.textContent = 'Choose a size first';
+    }
+
+    bag.push({
+      code: k.add,
+      size: s.dataset.size
+    });
+
+    count();
+    d.close();
+    toast('Added to bag');
+  }
+
+  // REMOVE FROM BAG
+  else if (k.remove) {
+    bag.splice(+k.remove, 1);
+    count();
+    showBag();
+  }
+
+  // WHATSAPP ORDER
+  else if ('send' in k) {
+    wa(
+      'Hi Indra Clothing, I want to order:\n' +
+      bag.map(i =>
+        `${find(i.code).name} (${i.code}), size ${i.size}, ${price(find(i.code))}`
+      ).join('\n')
+    );
+  }
+
+});
+
+// LOGO FALLBACK
+document.querySelectorAll('img[alt="Indra Clothing"]')
+  .forEach(i => {
+    const f = () => i.replaceWith('Indra Clothing');
+
+    if (i.complete && !i.naturalWidth) f();
+    else i.onerror = f;
+  });
+
+// NAVIGATION
+addEventListener('hashchange', () => {
+  d.close();
+  route();
+});
+
+count();
+route();
+
+})();

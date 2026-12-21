@@ -1,0 +1,6 @@
+Put each photo in its category folder, for example images/Jackets/
+Black jacket - 1499.jpg      -> name and price
+Black jacket - 1499_2.jpg    -> second photo of the same jacket
+cover.jpg                    -> the picture of that category on the home page
+Then run: python sync.py   and refresh the browser.
+Use .jpg, .png or .webp (not .heic).
