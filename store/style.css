@@ -1840,3 +1840,138 @@ header nav a {
     font-size: 11px;
   }
 }
+
+
+/* FINAL VISIBILITY PASS — stronger type and unmistakable image frames */
+@media (min-width: 701px) {
+  header.site-header nav a {
+    font-size: 15px !important;
+    letter-spacing: .35px !important;
+    font-weight: 600 !important;
+  }
+  header.site-header nav {
+    gap: clamp(15px, 1.8vw, 28px) !important;
+  }
+  #bagbtn {
+    font-size: 13px !important;
+    padding: 13px 18px !important;
+  }
+}
+
+.usp,
+#app .usp {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-evenly !important;
+  gap: 16px 30px !important;
+  padding: 25px 6% !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: .7px !important;
+  line-height: 1.5 !important;
+}
+
+.usp li {
+  font-size: inherit !important;
+  white-space: nowrap;
+}
+
+/* Collection tiles: visible double-edge frame, rounded corners and depth */
+#app .home-collections .cat .pic,
+#app .cat .pic {
+  border: 2px solid #fff8ef !important;
+  outline: 1px solid rgba(91, 14, 45, .24);
+  outline-offset: -1px;
+  border-radius: 16px !important;
+  background: #e7d8c8 !important;
+  box-shadow: 0 9px 24px rgba(57, 34, 25, .13),
+              inset 0 0 0 1px rgba(91, 14, 45, .10) !important;
+  overflow: hidden !important;
+}
+
+#app .home-collections .cat .pic img,
+#app .cat .pic img {
+  border-radius: 13px !important;
+  transform: scale(1.005);
+}
+
+#app .home-collections .cat:hover .pic,
+#app .cat:hover .pic {
+  outline-color: rgba(91, 14, 45, .6);
+  box-shadow: 0 16px 35px rgba(57, 34, 25, .19) !important;
+}
+
+/* Subcategory tiles such as Hoodies and Sweaters */
+#app .subcat-grid {
+  gap: 26px !important;
+}
+
+#app .subcat-card {
+  display: block !important;
+  padding: 0 0 15px !important;
+  min-width: 0 !important;
+  border: 1px solid #d7c4b1 !important;
+  border-radius: 16px !important;
+  background: #fbf7f0 !important;
+  box-shadow: 0 9px 25px rgba(57, 34, 25, .10) !important;
+  overflow: hidden !important;
+  text-align: center !important;
+}
+
+#app .subcat-image {
+  width: 100% !important;
+  aspect-ratio: 4 / 4.6 !important;
+  margin: 0 0 13px !important;
+  border: 3px solid #fbf7f0 !important;
+  border-radius: 15px 15px 9px 9px !important;
+  background: #e9ded2 !important;
+  overflow: hidden !important;
+}
+
+#app .subcat-image img {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+}
+
+#app .subcat-name {
+  display: block !important;
+  padding: 2px 10px 0 !important;
+  color: #4a152b !important;
+  font-size: 20px !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+}
+
+#app .subcat-card[aria-pressed="true"] {
+  border: 2px solid #7a1e3a !important;
+  box-shadow: 0 12px 28px rgba(91, 14, 45, .17) !important;
+}
+
+@media (max-width: 700px) {
+  header.site-header nav a {
+    font-size: 16px !important;
+  }
+
+  .usp,
+  #app .usp {
+    justify-content: center !important;
+    gap: 13px 20px !important;
+    padding: 21px 5% !important;
+    font-size: 12px !important;
+  }
+
+  #app .subcat-grid {
+    gap: 17px 13px !important;
+  }
+
+  #app .subcat-name {
+    font-size: 17px !important;
+  }
+
+  #app .subcat-card {
+    border-radius: 13px !important;
+  }
+}
