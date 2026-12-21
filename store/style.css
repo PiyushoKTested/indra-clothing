@@ -1218,7 +1218,7 @@ footer a {
   height: 100%;
   max-height: none;
   object-fit: cover;
-  object-position: 65% center;
+  object-position: 65% 18%;
   border-radius: 0;
   box-shadow: none;
   mask-image: none;
