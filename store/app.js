@@ -62,7 +62,7 @@ const card = p => `
     <button class="open" data-open="${p.code}">
       ${pic(p)}
       <b>${p.name}</b><br>
-      ${price(p)}
+      <span class="card-price">${price(p)}</span>
     </button>
     <button
       class="heart"
@@ -85,7 +85,8 @@ function grid() {
 
   // Categories with subcategories show their subcategory choices first.
   // Product cards appear only after the shopper selects a subcategory.
-  if ((SUBCATEGORIES[cat] || []).length && !sub) {
+  const activeSubcategories = (SUBCATEGORIES[cat] || []).filter(s => PRODUCTS.some(p => p.category === cat && p.sub === s));
+  if (activeSubcategories.length && !sub) {
     $('#grid').innerHTML = '';
     return;
   }
@@ -259,6 +260,9 @@ function route() {
   // SHOP PAGE
   else if (page === 'shop') {
 
+    const activeCategories = CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c));
+    const activeSubcategories = (SUBCATEGORIES[cat] || []).filter(s => PRODUCTS.some(p => p.category === cat && p.sub === s));
+
     const chip = c => `
       <a class="btn"
          style="${c === cat
@@ -319,16 +323,16 @@ function route() {
         >
 
         <div class="chips">
-          ${['', ...CATEGORIES, 'Saved']
+          ${['', ...activeCategories, 'Saved']
             .map(chip)
             .join('')}
         </div>
 
         ${
-          (SUBCATEGORIES[cat] || []).length
+          activeSubcategories.length
             ? `
               <div class="subcat-grid">
-                ${(SUBCATEGORIES[cat] || [])
+                ${activeSubcategories
                   .map(subCard)
                   .join('')}
               </div>
@@ -353,8 +357,6 @@ function route() {
 
   // HOMEPAGE
   else {
-    const spotlightProducts = PRODUCTS.filter(p => p.images && p.images.length).slice(0, 8);
-    const firstSpotlight = spotlightProducts[0];
     app.innerHTML = `
       <section class="hero hero-campaign hero-image-only" aria-label="INDRA CLOTHING — The New Era campaign">
         <a class="hero-campaign-image-link" href="#shop" aria-label="Shop the INDRA collection">
@@ -390,7 +392,7 @@ function route() {
         </div>
 
         <div class="rail">
-          ${[...CATEGORIES]
+          ${CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c))
             .sort((a, b) => !COVERS[a] - !COVERS[b])
             .map(c => `
               <a class="cat"
