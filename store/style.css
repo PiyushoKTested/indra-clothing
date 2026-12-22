@@ -2440,6 +2440,18 @@ header nav a {
 }
 
 
+/* Responsive campaign artwork: desktop keeps the original; mobile loads the title-scaled variant. */
+#app .hero-campaign.hero-image-only .hero-campaign-picture {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+#app .hero-campaign.hero-image-only .hero-campaign-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* FULL-BLEED ALIGNMENT — header and campaign hero share the exact viewport edges */
 html, body {
   width: 100%;
