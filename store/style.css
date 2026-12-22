@@ -2305,6 +2305,11 @@ header nav a {
   animation: none;
 }
 @media (max-width: 700px) {
+  /* Keep the campaign title from dominating narrow mobile screens. */
+  #app .hero-campaign.hero-image-only .hero-campaign-image-link {
+    width: 84%;
+    margin: 0 auto;
+  }
   #app .hero-campaign.hero-image-only img {
     width: 100%;
     height: auto;
