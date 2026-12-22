@@ -83,6 +83,13 @@ function grid() {
     location.hash.split('/')[1] || ''
   );
 
+  // Categories with subcategories show their subcategory choices first.
+  // Product cards appear only after the shopper selects a subcategory.
+  if ((SUBCATEGORIES[cat] || []).length && !sub) {
+    $('#grid').innerHTML = '';
+    return;
+  }
+
   const list = PRODUCTS.filter(p =>
     (!cat ||
       (cat === 'Saved'
