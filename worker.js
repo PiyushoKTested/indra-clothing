@@ -16,13 +16,13 @@ async function gh(env,path,options={}){
     ...options,headers:{"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...(options.headers||{})}
   });
   const data=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.message||"GitHub API error ("+response.status+")");
+ if(!response.ok) throw new Error("GitHub API "+response.status+": "+(data.message||"Unknown error"));
   return data;
 }
 async function tree(env){
   const r=await fetch("https://api.github.com/repos/"+env.GITHUB_REPO+"/git/trees/main?recursive=1",{headers:{"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});
   const data=await r.json();
-  if(!r.ok) throw new Error(data.message||"Could not read repository image tree.");
+  if(!r.ok) throw new Error("GitHub tree API "+r.status+": "+(data.message||"Unknown error"));
   return (data.tree||[]).filter(x=>x.type==="blob");
 }
 function slug(s){return s.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toUpperCase();}
