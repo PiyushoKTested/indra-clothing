@@ -236,7 +236,7 @@ function route() {
 
   if (text[page]) {
     app.innerHTML = `
-      <section>
+      <section class="${page === 'about' ? 'about-page' : ''}">
         <h1>${text[page][0]}</h1>
         ${text[page][1]}
       </section>
