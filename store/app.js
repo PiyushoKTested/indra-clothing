@@ -110,7 +110,17 @@ function grid() {
 const text = {
   about: [
     'About Indra Clothing',
-    `<p>Indra Clothing brings you surplus winter wear and everyday styles at affordable prices. Visit us at ${C.address}, or message us on WhatsApp.</p>`
+    `<div class="about-story">
+      <p class="about-lead">Welcome to <strong>Indra Clothing</strong> — your destination for stylish, comfortable and affordable men’s fashion.</p>
+      <p>From everyday essentials to standout seasonal layers, discover a versatile collection of jeans, shirts, trousers, sportswear, track pants, lowers, T-shirts and more.</p>
+      <p>Our focus is simple: bring you quality clothing, fresh styles and pocket-friendly prices, so you can look and feel your best without spending more.</p>
+      <div class="about-values" aria-label="Our values">
+        <span>STYLE</span><i>✦</i><span>COMFORT</span><i>✦</i><span>QUALITY</span><i>✦</i><span>AFFORDABILITY</span>
+      </div>
+      <p class="about-signoff">Indra Clothing — Everyday Fashion. Everyday Value.</p>
+      <p class="about-location">Visit us at ${C.address}, or connect with us on WhatsApp.</p>
+      <a class="btn" href="https://wa.me/${C.whatsappNumber}" target="_blank" rel="noopener">CHAT WITH INDRA</a>
+    </div>`
   ],
 
   shipping: [
