@@ -59,6 +59,10 @@ function makePhotos(files){
 async function api(request,env,url){
   const origin=request.headers.get("Origin")||"";
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(origin,env)});
+  if(url.pathname==="/catalog.js"&&request.method==="GET"){
+    try{const file=await gh(env,"catalog.js");return new Response(decodeURIComponent(escape(atob(file.content.replace(/\\s/g,"")))),{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});}
+    catch(e){return new Response("console.error("+JSON.stringify(e.message)+");",{status:502,headers:{"Content-Type":"application/javascript"}});}
+  }
   if(url.pathname==="/photos.js"&&request.method==="GET"){
     try{return new Response(makePhotos(await tree(env)),{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});}
     catch(e){return new Response("console.error("+JSON.stringify(e.message)+");",{status:502,headers:{"Content-Type":"application/javascript"}});}
@@ -152,7 +156,7 @@ async function api(request,env,url){
 }
 export default {async fetch(request,env){
   const url=new URL(request.url);
-  if(url.pathname==="/photos.js"||url.pathname.startsWith("/api/")||request.method==="OPTIONS"){
+  if(url.pathname==="/catalog.js"||url.pathname==="/photos.js"||url.pathname.startsWith("/api/")||request.method==="OPTIONS"){
     const response=await api(request,env,url);if(response)return response;
   }
   return env.ASSETS.fetch(request);
