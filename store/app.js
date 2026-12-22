@@ -119,7 +119,10 @@ const text = {
       </div>
       <p class="about-signoff">Indra Clothing — Everyday Fashion. Everyday Value.</p>
       <p class="about-location">Visit us at ${C.address}, or connect with us on WhatsApp.</p>
-      <a class="btn" href="https://wa.me/${C.whatsappNumber}" target="_blank" rel="noopener">CHAT WITH INDRA</a>
+      <div class="about-social-links">
+        <a class="btn" href="https://wa.me/${C.whatsappNumber}" target="_blank" rel="noopener">CHAT WITH INDRA</a>
+        <a class="btn about-instagram" href="https://www.instagram.com/indraclothing96/" target="_blank" rel="noopener noreferrer" aria-label="Visit Indra Clothing on Instagram">FOLLOW ON INSTAGRAM <span>@indraclothing96</span></a>
+      </div>
     </div>`
   ],
 
