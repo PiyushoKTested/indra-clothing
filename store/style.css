@@ -2766,3 +2766,84 @@ dialog .product-help {
   dialog .two > div:first-child .pic img { max-height: 42vh; }
   dialog .two h2 { font-size: 29px; }
 }
+
+
+/* AUTO-ROTATING PRODUCT FEATURE BETWEEN COLLECTION VIDEOS */
+.home-video-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+.home-product-spotlight {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(74,21,43,.13);
+  border-radius: 15px;
+  background: #fbf7f0;
+  box-shadow: 0 10px 28px rgba(55,35,25,.09);
+}
+.home-product-spotlight-link {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  color: inherit;
+}
+.home-product-spotlight-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #e8ded2;
+}
+.home-product-spotlight-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity .38s ease, transform 1s ease;
+}
+.home-product-spotlight-image img.is-changing {
+  opacity: .12;
+  transform: scale(1.025);
+}
+.home-product-spotlight-index {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 6px 10px;
+  background: rgba(250,248,244,.9);
+  color: var(--wine);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.home-product-spotlight-copy {
+  flex: 1;
+  padding: 17px 20px 20px;
+}
+.home-product-spotlight-copy > span {
+  color: var(--cherry);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.home-product-spotlight-copy h3 {
+  margin: 7px 0;
+  color: var(--type-wine, var(--wine));
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.5vw, 23px);
+}
+.home-product-spotlight-copy p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.home-product-spotlight-copy b {
+  color: var(--wine);
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+@media (max-width: 650px) {
+  .home-video-grid { grid-template-columns: 1fr; }
+  .home-product-spotlight-image { aspect-ratio: 4 / 4.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-product-spotlight-image img { transition: none; }
+}
