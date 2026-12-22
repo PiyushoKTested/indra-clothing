@@ -812,15 +812,15 @@ document.addEventListener('submit', e => {
   });
   const subtotal = orderSubtotal(checkoutItems);
   const hasUnpriced = checkoutItems.some(i => find(i.code)?.price == null || !Number.isFinite(Number(find(i.code)?.price)));
-  const message = 'Hi INDRA CLOTHING! I would like to place an order.\\n\\n' + lines.join('\\n\\n') +
-    '\\n\\nORDER BILL\\nSubtotal: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal)) +
-    '\\nAll-India shipping: ₹100' +
-    '\\nOrder total: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal + SHIPPING_CHARGE)) +
-    '\\n\\nCUSTOMER DETAILS\\nName: ' + details.get('customerName') +
-    '\\nMobile: ' + details.get('phone') + '\\nAddress: ' + details.get('address') +
-    '\\nCity: ' + details.get('city') + '\\nState: ' + details.get('state') +
-    '\\nPIN code: ' + details.get('pincode') +
-    '\\n\\nPlease confirm product availability and payment details.';
+  const message = 'Hi INDRA CLOTHING! I would like to place an order.\n\n' + lines.join('\n\n') +
+    '\n\nORDER BILL\nSubtotal: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal)) +
+    '\nAll-India shipping: ₹100' +
+    '\nOrder total: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal + SHIPPING_CHARGE)) +
+    '\n\nCUSTOMER DETAILS\nName: ' + details.get('customerName') +
+    '\nMobile: ' + details.get('phone') + '\nAddress: ' + details.get('address') +
+    '\nCity: ' + details.get('city') + '\nState: ' + details.get('state') +
+    '\nPIN code: ' + details.get('pincode') +
+    '\n\nPlease confirm product availability and payment details.';
   wa(message);
 });
 
