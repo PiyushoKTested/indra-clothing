@@ -97,7 +97,8 @@ shutil.rmtree(dist, ignore_errors=True)
 dist.mkdir()
 
 for name in [
-    "index.html",\n    "admin.html",
+    "index.html",
+    "admin.html",
     "config.js",
     "catalog.js",
     "products.js",
