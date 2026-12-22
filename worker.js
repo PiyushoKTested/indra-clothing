@@ -36,7 +36,9 @@ function makePhotos(files){
     const url=p.map(encodeURIComponent).join("/");
     if(stem.toLowerCase()==="cover"){if(sub)(subcovers[cat]??={})[sub]=url;else covers[cat]=url;continue;}
     const base=stem.replace(/_\d$/,""),m=base.match(/^(.*?)\s*[_-]\s*(\d+)$/);
-    const name=m?m[1]:base,price=m?Number(m[2]):null,key=cat+"/"+sub+"/"+base;
+    // Only files with an explicit trailing price are products. Other images are ignored.
+    if(!m)continue;
+    const name=m[1],price=Number(m[2]),key=cat+"/"+sub+"/"+base;
     if(!items[key])items[key]={code:slug(key),name,category:cat,sub,price,sizes:(cat==="Jeans"||cat==="Pants")?["28","30","32","34","36"]:["S","M","L","XL"],images:[],art:"",isNew:true};
     items[key].images.push(url);
   }
