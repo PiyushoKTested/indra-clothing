@@ -2944,3 +2944,29 @@ dialog .checkout-delivery-promise strong{color:#54142d}
   #app .grid .card { padding: 7px; }
   #app .grid .card .heart { top: 13px; right: 13px; }
 }
+
+
+/* Henley bundle promotion */
+.henley-offer-note {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 4px 9px;
+  border: 1px solid var(--wine);
+  border-radius: 2px;
+  color: var(--wine);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.henley-offer-banner {
+  margin: 12px 0;
+  padding: 11px 14px;
+  border-left: 3px solid var(--wine);
+  background: #f4e9e8;
+  color: var(--wine);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
