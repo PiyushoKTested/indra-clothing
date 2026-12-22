@@ -331,32 +331,10 @@ function route() {
   // HOMEPAGE
   else {
     app.innerHTML = `
-      <section class="hero hero-campaign" aria-labelledby="hero-title">
-        <div class="campaign-meta">
-          <span>INDRA CLOTHING — LIMITED EDITION</span>
-          <span>EST. 2026</span>
-        </div>
-        <div class="campaign-copy">
-          <span class="hero-kicker">THE WINTER EDIT · INDRA CLOTHING</span>
-          <h1 id="hero-title">THE NEW ERA</h1>
-          <p>A new chapter of elevated essentials and statement silhouettes.</p>
-        </div>
-        <div class="campaign-art" aria-label="INDRA clothing collection: hoodie, sweater, jacket, jeans and shirt">
-          <img class="campaign-piece piece-hoodie" src="images/hoodie-hang.svg" alt="INDRA hoodie" fetchpriority="high">
-          <img class="campaign-piece piece-sweater" src="images/sweater-hang.svg" alt="INDRA sweater" loading="eager">
-          <img class="campaign-piece piece-jacket" src="images/jacket-hang.svg" alt="INDRA jacket" loading="eager">
-          <img class="campaign-piece piece-jeans" src="images/jeans-baggy.svg" alt="Baggy denim jeans" loading="eager">
-          <img class="campaign-piece piece-shirt" src="images/shirt-half.svg" alt="INDRA shirt" loading="eager">
-        </div>
-        <div class="campaign-footer">
-          <span class="campaign-drop">COLLECTION 01 / DROP 26</span>
-          <div class="campaign-actions">
-            <span>NEVER BASIC. ALWAYS ORIGINAL.</span>
-            <a class="campaign-cta" href="#shop">SHOP THE COLLECTION <span aria-hidden="true">→</span></a>
-            <a class="campaign-explore" href="#shop">EXPLORE COLLECTION ↓</a>
-          </div>
-          <span class="campaign-season">AUTUMN / WINTER</span>
-        </div>
+      <section class="hero hero-campaign hero-image-only" aria-label="INDRA CLOTHING — The New Era campaign">
+        <a class="hero-campaign-image-link" href="#shop" aria-label="Shop the INDRA collection">
+          <img src="images/indra-hero-campaign.jpg" alt="INDRA THE NEW ERA streetwear campaign featuring a black hoodie, distressed sweater, leather jacket, washed jeans and oversized shirt floating against a smoky charcoal and burgundy studio background." fetchpriority="high">
+        </a>
       </section>
 
       <ul class="usp" aria-label="Shopping highlights">
