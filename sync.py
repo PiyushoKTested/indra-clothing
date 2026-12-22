@@ -45,7 +45,12 @@ for cat in cats:
         base = re.sub(r"_\d$", "", f.stem)
         m = re.match(r"(.*?)\s*[_-]\s*(\d+)$", base)
 
-        name, price = (m[1], int(m[2])) if m else (base, None)
+        # Only files with an explicit trailing price are products.
+        # Other images in category folders are ignored (except cover.jpg above).
+        if not m:
+            continue
+
+        name, price = m[1], int(m[2])
         key = f"{cat}/{sub}/{base}"
 
         if key not in items:
