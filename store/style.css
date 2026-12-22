@@ -2310,3 +2310,126 @@ header nav a {
     height: auto;
   }
 }
+
+
+/* INDRA TYPOGRAPHY FINISH — clearer, editorial, premium labels */
+:root {
+  --type-wine: #54142d;
+  --type-gold: #a78352;
+}
+
+/* Small section labels become intentional editorial markers */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--type-gold);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.section-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  opacity: .85;
+}
+
+/* Collection names: larger, sharper and paired with a refined arrow */
+.home-collections .cat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+  color: var(--type-wine);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.home-collections .cat .pic {
+  grid-column: 1 / -1;
+  margin-bottom: 17px;
+}
+.home-collections .cat-label {
+  padding: 0;
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+}
+.home-collections .cat-label::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-top: 7px;
+  background: var(--type-gold);
+  transition: width .3s ease;
+}
+.home-collections .cat:hover .cat-label::after {
+  width: 100%;
+}
+.home-collections .cat-arrow {
+  align-self: start;
+  margin-top: 1px;
+  color: var(--type-gold);
+  font-size: 17px;
+  transition: transform .25s ease;
+}
+
+/* Consistent hierarchy for video, product and feature titles */
+.home-video-card h3,
+.card h3,
+.subcat-card h3 {
+  color: var(--type-wine);
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: .055em;
+}
+.section-heading h2 {
+  letter-spacing: -.035em;
+}
+.section-description {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.text-link {
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.usp li {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+header nav a {
+  font-size: 13px;
+  letter-spacing: .055em;
+}
+@media (max-width: 700px) {
+  .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: .17em;
+  }
+  .home-collections .cat {
+    font-size: 12px;
+    letter-spacing: .09em;
+  }
+  .home-video-card h3,
+  .card h3,
+  .subcat-card h3 {
+    font-size: 15px;
+  }
+  .text-link {
+    font-size: 10px;
+  }
+}
