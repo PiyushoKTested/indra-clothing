@@ -83,7 +83,7 @@ async function api(request,env,url){
       const category=String(body.category||"");
       if(!CATEGORIES.includes(category))return json({error:"Unknown category."},400,origin,env);
       const files=await tree(env);
-      const targets=files.filter(f=>f.path.startsWith("images/"+category+"/")&&IMAGE_EXT.test(f.path));
+      const targets=files.filter(f=>f.path.startsWith("images/"+category+"/"));
       for(const file of targets){
         await gh(env,file.path,{method:"DELETE",body:JSON.stringify({message:"Admin: delete category "+category,sha:file.sha})});
       }
