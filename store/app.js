@@ -341,8 +341,12 @@ function route() {
           <h1 id="hero-title">THE NEW ERA</h1>
           <p>A new chapter of elevated essentials and statement silhouettes.</p>
         </div>
-        <div class="campaign-art" role="img" aria-label="A curated collection of INDRA streetwear essentials displayed against a dramatic charcoal studio backdrop">
-          <img src="images/hero.jpg" alt="" fetchpriority="high">
+        <div class="campaign-art" aria-label="INDRA clothing collection: hoodie, sweater, jacket, jeans and shirt">
+          <img class="campaign-piece piece-hoodie" src="images/hoodie-hang.svg" alt="INDRA hoodie" fetchpriority="high">
+          <img class="campaign-piece piece-sweater" src="images/sweater-hang.svg" alt="INDRA sweater" loading="eager">
+          <img class="campaign-piece piece-jacket" src="images/jacket-hang.svg" alt="INDRA jacket" loading="eager">
+          <img class="campaign-piece piece-jeans" src="images/jeans-baggy.svg" alt="Baggy denim jeans" loading="eager">
+          <img class="campaign-piece piece-shirt" src="images/shirt-half.svg" alt="INDRA shirt" loading="eager">
         </div>
         <div class="campaign-footer">
           <span class="campaign-drop">COLLECTION 01 / DROP 26</span>
