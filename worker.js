@@ -285,7 +285,7 @@ async function api(request, env, url) {
       if (!match) throw new Error("Could not read category list from catalog.js.");
 
       return json({
-        categories: JSON.parse(match[1]),
+        categories: match[1].match(/\'([^\']*)\'/g).map(x => x.slice(1, -1)),
         subcategories: subMatch ? JSON.parse(subMatch[1]) : {}
       }, 200, origin, env);
     }
@@ -321,7 +321,7 @@ async function api(request, env, url) {
 
       if (!catLine) throw new Error("Could not update catalog.js category list.");
 
-      const cats = JSON.parse(catLine[1]).filter(c => c !== category);
+      const cats = catLine[1].match(/\'([^\']*)\'/g).map(x => x.slice(1, -1)).filter(c => c !== category);
       const subs = subLine ? JSON.parse(subLine[1]) : {};
 
       delete subs[category];
