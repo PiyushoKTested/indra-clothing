@@ -2599,3 +2599,32 @@ header:not(.site-header) {
 .site-footer .footer-instagram:hover{background:rgba(255,255,255,.07);border-color:#c6ad96}
 #app .contact-instagram{margin-top:26px;padding:20px;border-top:1px solid #d7c3a6;color:#75645a}
 #app .contact-instagram a{display:inline-block;margin-left:8px;color:#54142d;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+
+
+/* INDRA INTERACTION POLISH — refined motion, feedback and accessibility */
+:root { --indra-ease: cubic-bezier(.22,.7,.25,1); }
+a,button,.btn,.cat,.subcat-card,.heart{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,.btn:focus-visible,.subcat-card:focus-visible{outline:2px solid #a78352;outline-offset:4px}
+.btn,.solid,button:not(.open):not(.heart){transition:color .25s var(--indra-ease),background-color .25s var(--indra-ease),border-color .25s var(--indra-ease),box-shadow .3s var(--indra-ease),transform .3s var(--indra-ease)}
+.btn:active,.solid:active,button:active{transform:translateY(1px) scale(.985);box-shadow:none}
+.cat,.card,.subcat-card{transition:transform .38s var(--indra-ease),box-shadow .38s var(--indra-ease)}
+.cat:hover,.subcat-card:hover{transform:translateY(-5px)}
+.card:hover{transform:translateY(-4px)}
+.card .pic,.cat .pic,.subcat-image{background:linear-gradient(145deg,#eee4d8,#e4d6c7)}
+.card .pic img,.cat .pic img,.subcat-image img{transition:transform .75s var(--indra-ease),filter .45s ease}
+.card:hover .pic img,.cat:hover .pic img,.subcat-card:hover .subcat-image img{transform:scale(1.045);filter:saturate(1.04)}
+.footer-links a,.footer-contact a{position:relative;text-decoration:none}
+.footer-links a::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:#c6ad96;transition:width .28s var(--indra-ease)}
+.footer-links a:hover::after{width:100%}
+#bagbtn:hover,.heart:hover{border-color:#a78352;box-shadow:0 5px 16px rgba(53,28,32,.10)}
+.heart{transition:transform .25s var(--indra-ease),color .25s ease,background .25s ease}
+.heart:hover{transform:scale(1.09)}
+.heart[aria-pressed="true"]{background:#fff7f5}
+dialog[open]{animation:indraDialogIn .32s var(--indra-ease) both}
+@keyframes indraDialogIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.grid .card:nth-child(4n + 1){animation-delay:.03s}
+.grid .card:nth-child(4n + 2){animation-delay:.07s}
+.grid .card:nth-child(4n + 3){animation-delay:.11s}
+.grid .card:nth-child(4n + 4){animation-delay:.15s}
+#wa:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(37,211,102,.25)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
