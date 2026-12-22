@@ -57,10 +57,9 @@ const wa = text =>
     'noopener'
   );
 
-const isHenley = p => !!p && (
-  String(p.sub || '').trim().toLowerCase() === 'henley' ||
-  String(p.name || '').trim().toLowerCase().includes('henley')
-);
+const isHenley = p => !!p && [
+  p.sub, p.name, p.code, p.category
+].some(value => String(value || '').toLowerCase().includes('henley'));
 const henleyOfferNote = `<span class="henley-offer-note">BUY 3 FOR ₹1,000</span>`;
 
 const card = p => `
@@ -639,8 +638,8 @@ const HENLEY_BUNDLE_SIZE = 3;
 const HENLEY_BUNDLE_PRICE = 1000;
 const money = amount => '₹' + Number(amount || 0).toLocaleString('en-IN');
 const orderPricing = items => {
-  const henleys = items.filter(item => isHenley(find(item.code)));
-  const regularItems = items.filter(item => !isHenley(find(item.code)));
+  const henleys = items.filter(item => isHenley(find(item.code) || { code: item.code }));
+  const regularItems = items.filter(item => !isHenley(find(item.code) || { code: item.code }));
   const bundleCount = Math.floor(henleys.length / HENLEY_BUNDLE_SIZE);
   const henleyRemainder = henleys.length % HENLEY_BUNDLE_SIZE;
   const remainderItems = henleyRemainder ? henleys.slice(-henleyRemainder) : [];
