@@ -2986,3 +2986,8 @@ dialog .checkout-delivery-promise strong{color:#54142d}
 #app .price-filter span{color:#8a6a50;font-size:9px;font-weight:800;letter-spacing:.16em}
 #app .price-filter select{width:100%;min-height:46px;padding:0 38px 0 13px;border:1px solid #d8c9ba;border-radius:3px;background:#fffdfa;color:#54142d;font:600 12px Montserrat, sans-serif}
 @media(max-width:600px){#app .shop-tools{align-items:stretch}#app .price-filter{flex:1 1 100%}#app .shop-tools #q{flex-basis:100%}}
+
+/* SHOP SIZE FILTER */
+#app .shop-tools .price-filter{flex:0 1 190px}
+#app .shop-tools .price-filter select{cursor:pointer}
+@media(max-width:600px){#app .shop-tools .price-filter{flex:1 1 calc(50% - 8px)}}
