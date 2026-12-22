@@ -30,7 +30,7 @@ function makePhotos(files){
   const items={},covers={},subcovers={}; let homeBanner="";
   for(const f of files){
     if(!f.path.startsWith("images/")||!IMAGE_EXT.test(f.path))continue;
-    if(f.path.startsWith("images/banners/")){if(!homeBanner||f.path.includes("homepage."))homeBanner=f.path.split("/").map(encodeURIComponent).join("/");continue;}
+    if(f.path.startsWith("images/banners/")){if(!homeBanner||f.path.includes("homepage."))homeBanner=f.path.split("/").map(encodeURIComponent).join("/")+"?v="+f.sha;continue;}
     const p=f.path.split("/"); if(p.length<3||!CATEGORIES.includes(p[1]))continue;
     const cat=p[1],sub=p.length>3?p[2]:"",stem=p[p.length-1].replace(/\.[^.]+$/,"");
     const url=p.map(encodeURIComponent).join("/");
@@ -79,7 +79,8 @@ async function api(request,env,url){
       if(!["jpg","jpeg","png","webp"].includes(ext)||typeof body.contentBase64!=="string")return json({error:"Choose a JPG, PNG or WebP banner."},400,origin,env);
       if(body.contentBase64.length>11_200_000)return json({error:"Banner must be 8 MB or smaller."},413,origin,env);
       const path="images/banners/homepage."+ext;
-      let existing=null;try{existing=await gh(env,path);}catch(e){if(!String(e.message).includes("Not Found"))throw e;}\n      const result=await gh(env,path,{method:"PUT",body:JSON.stringify({message:"Admin: update homepage banner",content:body.contentBase64,...(existing?.sha?{sha:existing.sha}:{})})});
+      let existing=null;try{existing=await gh(env,path);}catch(e){if(!String(e.message).includes("Not Found"))throw e;}
+      const result=await gh(env,path,{method:"PUT",body:JSON.stringify({message:"Admin: update homepage banner",content:body.contentBase64,...(existing?.sha?{sha:existing.sha}:{})})});
       const files=await tree(env);
       for(const old of files.filter(f=>f.path.startsWith("images/banners/")&&f.path!==path&&IMAGE_EXT.test(f.path))){
         await gh(env,old.path,{method:"DELETE",body:JSON.stringify({message:"Admin: replace homepage banner",sha:old.sha})});
