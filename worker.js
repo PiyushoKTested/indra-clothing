@@ -11,12 +11,40 @@ function safePath(path){
   const parts=path.split("/");
   return parts.length>=3 && CATEGORIES.includes(parts[1]) && parts.length<=4;
 }
-async function gh(env,path,options={}){
-  const response=await fetch("https://api.github.com/repos/"+env.GITHUB_REPO+"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{
-    ...options,headers:{"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...(options.headers||{})}
-  });
-  const data=await response.json().catch(()=>({}));
- if(!response.ok) throw new Error("GitHub API "+response.status+": "+(data.message||"Unknown error"));
+async function gh(env, path, options = {}) {
+  const response = await fetch(
+    "https://api.github.com/repos/" +
+    env.GITHUB_REPO +
+    "/contents/" +
+    path.split("/").map(encodeURIComponent).join("/"),
+    {
+      ...options,
+      headers: {
+        "Authorization": "Bearer " + env.GITHUB_TOKEN,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    }
+  );
+
+  const raw = await response.text();
+
+  let data = {};
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    data = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      "GitHub HTTP " + response.status +
+      " | " + raw.slice(0, 500)
+    );
+  }
+
   return data;
 }
 async function tree(env){
