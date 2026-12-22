@@ -89,7 +89,7 @@ function grid() {
 
   // Categories with subcategories show their subcategory choices first.
   // Product cards appear only after the shopper selects a subcategory.
-  const activeSubcategories = (SUBCATEGORIES[cat] || []).filter(s => PRODUCTS.some(p => p.category === cat && p.sub === s));
+  const activeSubcategories = (SUBCATEGORIES[cat] || []).filter(s => PRODUCTS.some(p => p.category === cat && p.sub === s && Number.isFinite(Number(p.price)) && p.images?.length));
   if (activeSubcategories.length && !sub) {
     $('#grid').innerHTML = '';
     return;
@@ -264,8 +264,8 @@ function route() {
   // SHOP PAGE
   else if (page === 'shop') {
 
-    const activeCategories = CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c));
-    const activeSubcategories = (SUBCATEGORIES[cat] || []).filter(s => PRODUCTS.some(p => p.category === cat && p.sub === s));
+    const activeCategories = CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c && Number.isFinite(Number(p.price)) && p.images?.length));
+    const activeSubcategories = (SUBCATEGORIES[cat] || []).filter(s => PRODUCTS.some(p => p.category === cat && p.sub === s && Number.isFinite(Number(p.price)) && p.images?.length));
 
     const chip = c => `
       <a class="btn"
@@ -396,7 +396,7 @@ function route() {
         </div>
 
         <div class="rail">
-          ${CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c))
+          ${CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c && Number.isFinite(Number(p.price)) && p.images?.length))
             .sort((a, b) => !COVERS[a] - !COVERS[b])
             .map(c => `
               <a class="cat"
