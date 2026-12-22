@@ -2590,3 +2590,12 @@ header:not(.site-header) {
 #app > section.about-page .about-social-links .about-instagram{background:#fbf7f1;color:#54142d;border:1px solid #b89469}
 #app > section.about-page .about-social-links .about-instagram span{display:block;margin-top:4px;font-size:10px;letter-spacing:.06em;font-weight:600}
 @media(max-width:600px){#app > section.about-page .about-social-links{flex-direction:column;align-items:stretch}#app > section.about-page .about-social-links .btn{width:100%;box-sizing:border-box}}
+
+/* Instagram — footer contact detail */
+.site-footer .footer-instagram{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:18px;padding:13px 16px;border:1px solid rgba(198,173,150,.35);color:inherit;text-decoration:none;transition:background .25s ease,border-color .25s ease}
+.site-footer .footer-instagram span:first-child{font-size:9px;font-weight:800;letter-spacing:.2em;opacity:.72}
+.site-footer .footer-instagram strong{font-size:14px;letter-spacing:.04em}
+.site-footer .footer-instagram .instagram-arrow{font-size:16px;align-self:flex-end;margin-top:-22px}
+.site-footer .footer-instagram:hover{background:rgba(255,255,255,.07);border-color:#c6ad96}
+#app .contact-instagram{margin-top:26px;padding:20px;border-top:1px solid #d7c3a6;color:#75645a}
+#app .contact-instagram a{display:inline-block;margin-left:8px;color:#54142d;font-weight:800;text-decoration:underline;text-underline-offset:4px}
