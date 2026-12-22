@@ -782,7 +782,7 @@ document.addEventListener('click', e => {
 
     count();
     d.close();
-    toast('Added to bag');
+    showBag();
   }
 
   // REMOVE FROM BAG
