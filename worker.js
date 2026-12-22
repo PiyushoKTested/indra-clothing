@@ -1,0 +1,99 @@
+const CATEGORIES = ["Hoodies","Sweatshirts","Sweaters","Jackets","T-shirts","Dry Fit","Shirts","Jeans","Pants","Lowers"];
+const IMAGE_EXT = /\\.(jpe?g|png|webp)$/i;
+
+function cors(origin, env) {
+  const allowed = env.ALLOWED_ORIGIN || origin || "*";
+  return {"Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Methods":"GET,POST,OPTIONS", "Access-Control-Allow-Headers":"Content-Type,X-Admin-Password", "Vary":"Origin"};
+}
+function json(data,status=200,origin,env){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json",...cors(origin,env)}});}
+function safePath(path){
+  if(typeof path!=="string" || !path.startsWith("images/") || path.includes("..") || path.startsWith("/") || !IMAGE_EXT.test(path)) return false;
+  const parts=path.split("/");
+  return parts.length>=3 && CATEGORIES.includes(parts[1]) && parts.length<=4;
+}
+async function gh(env,path,options={}){
+  const response=await fetch("https://api.github.com/repos/"+env.GITHUB_REPO+"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{
+    ...options,headers:{"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...(options.headers||{})}
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.message||"GitHub API error ("+response.status+")");
+  return data;
+}
+async function tree(env){
+  const r=await fetch("https://api.github.com/repos/"+env.GITHUB_REPO+"/git/trees/main?recursive=1",{headers:{"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});
+  const data=await r.json();
+  if(!r.ok) throw new Error(data.message||"Could not read repository image tree.");
+  return (data.tree||[]).filter(x=>x.type==="blob");
+}
+function slug(s){return s.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toUpperCase();}
+function makePhotos(files){
+  const items={},covers={},subcovers={};
+  for(const f of files){
+    if(!f.path.startsWith("images/")||!IMAGE_EXT.test(f.path))continue;
+    const p=f.path.split("/"); if(p.length<3||!CATEGORIES.includes(p[1]))continue;
+    const cat=p[1],sub=p.length>3?p[2]:"",stem=p[p.length-1].replace(/\\.[^.]+$/,"");
+    const url=p.map(encodeURIComponent).join("/");
+    if(stem.toLowerCase()==="cover"){if(sub)(subcovers[cat]??={})[sub]=url;else covers[cat]=url;continue;}
+    const base=stem.replace(/_\\d$/,""),m=base.match(/^(.*?)\\s*[_-]\\s*(\\d+)$/);
+    const name=m?m[1]:base,price=m?Number(m[2]):null,key=cat+"/"+sub+"/"+base;
+    if(!items[key])items[key]={code:slug(key),name,category:cat,sub,price,sizes:(cat==="Jeans"||cat==="Pants")?["28","30","32","34","36"]:["S","M","L","XL"],images:[],art:"",isNew:true};
+    items[key].images.push(url);
+  }
+  for(const cat of CATEGORIES){
+    const first=Object.values(items).filter(p=>p.category===cat);
+    if(first.length&&!covers[cat])covers[cat]=first[0].images[0];
+    const subgroups={};
+    for(const product of first)if(product.sub)(subgroups[product.sub]??=[]).push(product);
+    for(const [sub,products] of Object.entries(subgroups))if(!subcovers[cat]?.[sub])(subcovers[cat]??={})[sub]=products[0].images[0];
+  }
+  return "// Generated dynamically from the INDRA image library.\\n"+
+    "window.COVERS = "+JSON.stringify(covers)+";\\n"+
+    "window.SUBCOVERS = "+JSON.stringify(subcovers)+";\\n"+
+    "const REAL = "+JSON.stringify(Object.values(items))+";\\n"+
+    "window.PRODUCTS = REAL.concat(window.PRODUCTS.filter(p => !REAL.some(r => r.category === p.category)));\\n";
+}
+async function api(request,env,url){
+  const origin=request.headers.get("Origin")||"";
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(origin,env)});
+  if(url.pathname==="/photos.js"&&request.method==="GET"){
+    try{return new Response(makePhotos(await tree(env)),{headers:{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-store"}});}
+    catch(e){return new Response("console.error("+JSON.stringify(e.message)+");",{status:502,headers:{"Content-Type":"application/javascript"}});}
+  }
+  if(!url.pathname.startsWith("/api/"))return null;
+  if(request.headers.get("X-Admin-Password")!==env.ADMIN_PASSWORD)return json({error:"Incorrect owner password."},401,origin,env);
+  try{
+    if(url.pathname==="/api/images"&&request.method==="GET"){
+      const files=await tree(env);
+      return json({images:files.filter(f=>f.path.startsWith("images/")&&IMAGE_EXT.test(f.path)).map(f=>({path:f.path,sha:f.sha}))},200,origin,env);
+    }
+    if(url.pathname==="/api/images/upload"&&request.method==="POST"){
+      const body=await request.json();
+      const paths=Array.isArray(body.files)?body.files:[body];
+      if(!paths.length||paths.length>10)return json({error:"Upload up to 10 images at a time."},400,origin,env);
+      const results=[];
+      for(const item of paths){
+        if(!safePath(item.path)||typeof item.contentBase64!=="string")return json({error:"Invalid image path or file data."},400,origin,env);
+        if(item.contentBase64.length>11_200_000)return json({error:"Each image must be 8 MB or smaller."},413,origin,env);
+        let existing=null;try{existing=await gh(env,item.path);}catch(e){if(!String(e.message).includes("Not Found"))throw e;}
+        const result=await gh(env,item.path,{method:"PUT",body:JSON.stringify({message:"Admin: upload "+item.path,content:item.contentBase64,...(existing?.sha?{sha:existing.sha}:{})})});
+        results.push({path:item.path,sha:result.content?.sha});
+      }
+      return json({message:"Images uploaded. The live product catalogue refreshes from GitHub automatically.",results},200,origin,env);
+    }
+    if(url.pathname==="/api/images/delete"&&request.method==="POST"){
+      const body=await request.json();
+      if(!safePath(body.path))return json({error:"Invalid image path."},400,origin,env);
+      const existing=await gh(env,body.path);
+      await gh(env,body.path,{method:"DELETE",body:JSON.stringify({message:"Admin: delete "+body.path,sha:existing.sha})});
+      return json({message:"Image deleted.",path:body.path},200,origin,env);
+    }
+    return json({error:"Not found."},404,origin,env);
+  }catch(e){return json({error:e.message||"Request failed."},500,origin,env);}
+}
+export default {async fetch(request,env){
+  const url=new URL(request.url);
+  if(url.pathname==="/photos.js"||url.pathname.startsWith("/api/")||request.method==="OPTIONS"){
+    const response=await api(request,env,url);if(response)return response;
+  }
+  return env.ASSETS.fetch(request);
+}};
