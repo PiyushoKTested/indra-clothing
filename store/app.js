@@ -11,7 +11,7 @@ const save = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)) } catch {}
 };
 
-let bag = load('bag'), liked = load('liked'), sub = '', q = '';
+let bag = load('bag'), liked = load('liked'), sub = '', q = '', checkoutItems = null;
 
 const find = c => PRODUCTS.find(p => p.code === c);
 
@@ -546,7 +546,7 @@ function showBag() {
 
     ${
       bag.length
-        ? '<p><button class="solid" data-send>Order on WhatsApp</button></p>'
+        ? '<p><button class="solid" data-checkout>CONTINUE TO CHECKOUT</button></p>'
         : ''
     }
   `;
@@ -554,6 +554,34 @@ function showBag() {
   if (!d.open) d.showModal();
 }
 
+// CUSTOMER DETAILS + WHATSAPP CHECKOUT
+function showCheckout(items) {
+  checkoutItems = items.map(i => ({ code: i.code, size: i.size }));
+  const summary = checkoutItems.map(i => {
+    const p = find(i.code);
+    return '<p>' + p.name + ' — size ' + i.size + ' — ' + price(p) + '</p>';
+  }).join('');
+  d.innerHTML = '<button data-close>Close</button>' +
+    '<h2>Delivery details</h2>' +
+    '<p>Enter your details to send your order to INDRA on WhatsApp.</p>' +
+    '<div class="checkout-summary"><h3>Your order</h3>' + summary + '</div>' +
+    '<form id="checkout-form">' +
+    '<label for="checkout-name">Full name</label>' +
+    '<input id="checkout-name" name="customerName" autocomplete="name" required placeholder="Your full name">' +
+    '<label for="checkout-phone">Mobile number</label>' +
+    '<input id="checkout-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10-digit mobile number">' +
+    '<label for="checkout-address">House no. / Street / Area</label>' +
+    '<textarea id="checkout-address" name="address" autocomplete="street-address" required placeholder="Complete delivery address"></textarea>' +
+    '<label for="checkout-city">City</label>' +
+    '<input id="checkout-city" name="city" autocomplete="address-level2" required placeholder="City">' +
+    '<label for="checkout-state">State</label>' +
+    '<input id="checkout-state" name="state" autocomplete="address-level1" required placeholder="State">' +
+    '<label for="checkout-pin">PIN code</label>' +
+    '<input id="checkout-pin" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" required placeholder="6-digit PIN code">' +
+    '<button class="solid" type="submit">CONFIRM ORDER ON WHATSAPP ↗</button></form>' +
+    '<p class="product-help">Your order is not placed until you send the WhatsApp message. INDRA will confirm availability, delivery charges and payment details.</p>';
+  if (!d.open) d.showModal();
+}
 // BAG COUNT
 const count = () => {
   $('#count').textContent = bag.length;
@@ -651,13 +679,7 @@ document.addEventListener('click', e => {
       toast('Please choose your size first');
       return;
     }
-    const p = find(k.orderNow);
-    wa(`Hi Indra Clothing! I'd like to order this piece:
-Product: ${p.name}
-Code: ${p.code}
-Size: ${s.dataset.size}
-Price: ${price(p)}
-Please confirm availability and delivery details.`);
+    showCheckout([{ code: k.orderNow, size: s.dataset.size }]);
   }
 
   // ADD TO BAG
@@ -687,16 +709,31 @@ Please confirm availability and delivery details.`);
     showBag();
   }
 
-  // WHATSAPP ORDER
-  else if ('send' in k) {
-    wa(
-      'Hi Indra Clothing, I want to order:\n' +
-      bag.map(i =>
-        `${find(i.code).name} (${i.code}), size ${i.size}, ${price(find(i.code))}`
-      ).join('\n')
-    );
+  // CHECKOUT
+  else if ('checkout' in k) {
+    showCheckout(bag);
   }
 
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'checkout-form') return;
+  e.preventDefault();
+  const form = e.target;
+  if (!form.reportValidity()) return;
+  const details = new FormData(form);
+  const lines = checkoutItems.map(i => {
+    const p = find(i.code);
+    const imageUrl = new URL(p.images[0], window.location.href).href;
+    return 'Product: ' + p.name + '\nCode: ' + p.code + '\nSize: ' + i.size + '\nPrice: ' + price(p) + '\nProduct photo: ' + imageUrl;
+  });
+  const message = 'Hi INDRA CLOTHING! I would like to place an order.\n\n' + lines.join('\n\n') +
+    '\n\nCUSTOMER DETAILS\nName: ' + details.get('customerName') +
+    '\nMobile: ' + details.get('phone') + '\nAddress: ' + details.get('address') +
+    '\nCity: ' + details.get('city') + '\nState: ' + details.get('state') +
+    '\nPIN code: ' + details.get('pincode') +
+    '\n\nPlease confirm availability, final amount including delivery, and payment details.';
+  wa(message);
 });
 
 // LOGO FALLBACK
