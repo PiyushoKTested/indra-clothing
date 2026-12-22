@@ -16,6 +16,15 @@ cats = re.findall(
 items = {}
 covers = {}
 subcovers = {}
+banners = []
+
+banner_dir = root / "images" / "banners"
+if banner_dir.exists():
+    banners = sorted(
+        urllib.parse.quote(f.relative_to(root).as_posix())
+        for f in banner_dir.iterdir()
+        if f.suffix.lower() in [".jpg", ".jpeg", ".png", ".webp"]
+    )
 
 for cat in cats:
     for f in sorted((root / "images" / cat).rglob("*")):
@@ -87,6 +96,7 @@ for cat in cats:
     "// Made by sync.py. Do not edit.\n"
     f"window.COVERS = {json.dumps(covers)};\n"
     f"window.SUBCOVERS = {json.dumps(subcovers)};\n"
+    f"window.HOME_BANNER = {json.dumps(banners[0] if banners else '')};\n"
     f"const REAL = {json.dumps(list(items.values()))};\n"
     "window.PRODUCTS = REAL;\n",
     encoding="utf-8"
