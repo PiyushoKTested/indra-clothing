@@ -34,7 +34,7 @@ for cat in cats:
             continue
 
         base = re.sub(r"_\d$", "", f.stem)
-        m = re.match(r"(.*?)\s*-\s*(\d+)$", base)
+        m = re.match(r"(.*?)\s*[_-]\s*(\d+)$", base)
 
         name, price = (m[1], int(m[2])) if m else (base, None)
         key = f"{cat}/{sub}/{base}"
