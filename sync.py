@@ -21,7 +21,7 @@ banners = []
 banner_dir = root / "images" / "banners"
 if banner_dir.exists():
     banners = sorted(
-        urllib.parse.quote(f.relative_to(root).as_posix())
+        urllib.parse.quote(f.relative_to(root).as_posix()) + "?v=" + str(f.stat().st_mtime_ns)
         for f in banner_dir.iterdir()
         if f.suffix.lower() in [".jpg", ".jpeg", ".png", ".webp"]
     )
