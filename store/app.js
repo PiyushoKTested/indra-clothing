@@ -109,13 +109,16 @@ function grid() {
   );
 
   $('#grid').innerHTML =
-    list.map(card).join('') ||
+    (cat === 'T-shirts' && sub === 'Henley'
+      ? '<div class="henley-category-offer"><strong>HENLEY SPECIAL</strong><span>BUY ANY 3 FOR ₹1,000</span><small>Mix and match your favourite Henley styles. Offer is applied automatically in your bag.</small></div>'
+      : '') +
+    (list.map(card).join('') ||
     `<p>No pieces listed here yet.
       <a href="https://wa.me/${C.whatsappNumber}"
          target="_blank" rel="noopener">
         Ask us on WhatsApp
       </a>
-    </p>`;
+    </p>`);
 }
 
 // INFORMATION PAGES
