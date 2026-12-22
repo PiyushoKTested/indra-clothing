@@ -57,7 +57,10 @@ const wa = text =>
     'noopener'
   );
 
-const isHenley = p => p.category === "T-shirts" && p.sub === "Henley";
+const isHenley = p => !!p && (
+  String(p.sub || '').trim().toLowerCase() === 'henley' ||
+  String(p.name || '').trim().toLowerCase().includes('henley')
+);
 const henleyOfferNote = `<span class="henley-offer-note">BUY 3 FOR ₹1,000</span>`;
 
 const card = p => `
