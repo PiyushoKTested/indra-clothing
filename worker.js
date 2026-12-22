@@ -1,5 +1,5 @@
 const CATEGORIES = ["Hoodies","Sweatshirts","Sweaters","Jackets","T-shirts","Dry Fit","Shirts","Jeans","Pants","Lowers"];
-const IMAGE_EXT = /\\.(jpe?g|png|webp)$/i;
+const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 
 function cors(origin, env) {
   const allowed = env.ALLOWED_ORIGIN || origin || "*";
@@ -27,14 +27,15 @@ async function tree(env){
 }
 function slug(s){return s.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toUpperCase();}
 function makePhotos(files){
-  const items={},covers={},subcovers={};
+  const items={},covers={},subcovers={}; let homeBanner="";
   for(const f of files){
     if(!f.path.startsWith("images/")||!IMAGE_EXT.test(f.path))continue;
+    if(f.path.startsWith("images/banners/")){if(!homeBanner||f.path.includes("homepage."))homeBanner=f.path.split("/").map(encodeURIComponent).join("/");continue;}
     const p=f.path.split("/"); if(p.length<3||!CATEGORIES.includes(p[1]))continue;
-    const cat=p[1],sub=p.length>3?p[2]:"",stem=p[p.length-1].replace(/\\.[^.]+$/,"");
+    const cat=p[1],sub=p.length>3?p[2]:"",stem=p[p.length-1].replace(/\.[^.]+$/,"");
     const url=p.map(encodeURIComponent).join("/");
     if(stem.toLowerCase()==="cover"){if(sub)(subcovers[cat]??={})[sub]=url;else covers[cat]=url;continue;}
-    const base=stem.replace(/_\\d$/,""),m=base.match(/^(.*?)\\s*[_-]\\s*(\\d+)$/);
+    const base=stem.replace(/_\d$/,""),m=base.match(/^(.*?)\s*[_-]\s*(\d+)$/);
     const name=m?m[1]:base,price=m?Number(m[2]):null,key=cat+"/"+sub+"/"+base;
     if(!items[key])items[key]={code:slug(key),name,category:cat,sub,price,sizes:(cat==="Jeans"||cat==="Pants")?["28","30","32","34","36"]:["S","M","L","XL"],images:[],art:"",isNew:true};
     items[key].images.push(url);
@@ -46,11 +47,12 @@ function makePhotos(files){
     for(const product of first)if(product.sub)(subgroups[product.sub]??=[]).push(product);
     for(const [sub,products] of Object.entries(subgroups))if(!subcovers[cat]?.[sub])(subcovers[cat]??={})[sub]=products[0].images[0];
   }
-  return "// Generated dynamically from the INDRA image library.\\n"+
-    "window.COVERS = "+JSON.stringify(covers)+";\\n"+
-    "window.SUBCOVERS = "+JSON.stringify(subcovers)+";\\n"+
-    "const REAL = "+JSON.stringify(Object.values(items))+";\\n"+
-    "window.PRODUCTS = REAL.concat(window.PRODUCTS.filter(p => !REAL.some(r => r.category === p.category)));\\n";
+  return "// Generated dynamically from the INDRA image library.\n"+
+    "window.COVERS = "+JSON.stringify(covers)+";\n"+
+    "window.SUBCOVERS = "+JSON.stringify(subcovers)+";\n"+
+    "window.HOME_BANNER = "+JSON.stringify(homeBanner)+";\n"+
+    "const REAL = "+JSON.stringify(Object.values(items))+";\n"+
+    "window.PRODUCTS = REAL.concat(window.PRODUCTS.filter(p => !REAL.some(r => r.category === p.category)));\n";
 }
 async function api(request,env,url){
   const origin=request.headers.get("Origin")||"";
@@ -65,6 +67,31 @@ async function api(request,env,url){
     if(url.pathname==="/api/images"&&request.method==="GET"){
       const files=await tree(env);
       return json({images:files.filter(f=>f.path.startsWith("images/")&&IMAGE_EXT.test(f.path)).map(f=>({path:f.path,sha:f.sha}))},200,origin,env);
+    }
+    if(url.pathname==="/api/banner"&&request.method==="GET"){
+      const files=await tree(env);
+      const banner=files.find(f=>f.path.startsWith("images/banners/")&&IMAGE_EXT.test(f.path));
+      return json({banner:banner?{path:banner.path,sha:banner.sha}:null},200,origin,env);
+    }
+    if(url.pathname==="/api/banner"&&request.method==="POST"){
+      const body=await request.json();
+      const ext=String(body.extension||"").toLowerCase();
+      if(!["jpg","jpeg","png","webp"].includes(ext)||typeof body.contentBase64!=="string")return json({error:"Choose a JPG, PNG or WebP banner."},400,origin,env);
+      if(body.contentBase64.length>11_200_000)return json({error:"Banner must be 8 MB or smaller."},413,origin,env);
+      const path="images/banners/homepage."+ext;
+      const result=await gh(env,path,{method:"PUT",body:JSON.stringify({message:"Admin: update homepage banner",content:body.contentBase64})});
+      const files=await tree(env);
+      for(const old of files.filter(f=>f.path.startsWith("images/banners/")&&f.path!==path&&IMAGE_EXT.test(f.path))){
+        await gh(env,old.path,{method:"DELETE",body:JSON.stringify({message:"Admin: replace homepage banner",sha:old.sha})});
+      }
+      return json({message:"Homepage banner saved to GitHub.",banner:{path,sha:result.content?.sha}},200,origin,env);
+    }
+    if(url.pathname==="/api/banner"&&request.method==="DELETE"){
+      const files=await tree(env);
+      for(const old of files.filter(f=>f.path.startsWith("images/banners/")&&IMAGE_EXT.test(f.path))){
+        await gh(env,old.path,{method:"DELETE",body:JSON.stringify({message:"Admin: remove homepage banner",sha:old.sha})});
+      }
+      return json({message:"Homepage banner removed. The default campaign image will show again."},200,origin,env);
     }
     if(url.pathname==="/api/images/upload"&&request.method==="POST"){
       const body=await request.json();
