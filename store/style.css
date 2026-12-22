@@ -2270,3 +2270,43 @@ header nav a {
 @media (max-width: 380px) {
   #app .campaign-copy h1 { font-size: 38px; }
 }
+
+
+/* INDRA campaign: use the supplied photographic hero artwork */
+#app .hero-campaign.hero-image-only {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #100d0f;
+  border: 0;
+  box-shadow: none;
+}
+#app .hero-campaign.hero-image-only .hero-campaign-image-link {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+#app .hero-campaign.hero-image-only img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+@media (max-width: 700px) {
+  #app .hero-campaign.hero-image-only img {
+    width: 100%;
+    height: auto;
+  }
+}
