@@ -37,7 +37,7 @@ function safePath(path) {
     parts.length <= 4;
 }
 
-// GitHub API helper
+// GitHub Contents API
 async function gh(env, path, options = {}) {
   if (!env.GITHUB_REPO || !env.GITHUB_TOKEN) {
     throw new Error("Missing GITHUB_REPO or GITHUB_TOKEN Cloudflare secret.");
@@ -52,6 +52,7 @@ async function gh(env, path, options = {}) {
       ...options,
       headers: {
         "Authorization": "Bearer " + env.GITHUB_TOKEN,
+        "User-Agent": "indra-clothing-cloudflare",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         "Content-Type": "application/json",
@@ -65,9 +66,7 @@ async function gh(env, path, options = {}) {
 
   try {
     data = JSON.parse(raw);
-  } catch (e) {
-    data = {};
-  }
+  } catch (e) {}
 
   if (!response.ok) {
     throw new Error(
@@ -79,7 +78,7 @@ async function gh(env, path, options = {}) {
   return data;
 }
 
-// Read repository tree
+// GitHub repository tree
 async function tree(env) {
   if (!env.GITHUB_REPO || !env.GITHUB_TOKEN) {
     throw new Error("Missing GITHUB_REPO or GITHUB_TOKEN Cloudflare secret.");
@@ -92,6 +91,7 @@ async function tree(env) {
     {
       headers: {
         "Authorization": "Bearer " + env.GITHUB_TOKEN,
+        "User-Agent": "indra-clothing-cloudflare",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28"
       }
@@ -103,9 +103,7 @@ async function tree(env) {
 
   try {
     data = JSON.parse(raw);
-  } catch (e) {
-    data = {};
-  }
+  } catch (e) {}
 
   if (!response.ok) {
     throw new Error(
@@ -123,7 +121,7 @@ function slug(s) {
     .toUpperCase();
 }
 
-// Generate live product data
+// Generate product data from images
 function makePhotos(files) {
   const items = {};
   const covers = {};
@@ -160,7 +158,6 @@ function makePhotos(files) {
     const base = stem.replace(/_\d$/, "");
     const m = base.match(/^(.*?)\s*[_-]\s*(\d+)$/);
 
-    // Only images with a trailing price are products.
     if (!m) continue;
 
     const name = m[1];
@@ -226,7 +223,6 @@ async function api(request, env, url) {
     });
   }
 
-  // Storefront catalog
   if (url.pathname === "/catalog.js" && request.method === "GET") {
     try {
       const file = await gh(env, "catalog.js");
@@ -251,7 +247,6 @@ async function api(request, env, url) {
     }
   }
 
-  // Dynamic product images and products
   if (url.pathname === "/photos.js" && request.method === "GET") {
     try {
       return new Response(makePhotos(await tree(env)), {
@@ -278,8 +273,6 @@ async function api(request, env, url) {
   }
 
   try {
-
-    // Get categories
     if (url.pathname === "/api/categories" && request.method === "GET") {
       const file = await gh(env, "catalog.js");
       const source = decodeURIComponent(
@@ -297,7 +290,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Delete category
     if (url.pathname === "/api/categories/delete" && request.method === "POST") {
       const body = await request.json();
       const category = String(body.category || "");
@@ -361,7 +353,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Image library
     if (url.pathname === "/api/images" && request.method === "GET") {
       const files = await tree(env);
 
@@ -374,7 +365,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Get banner
     if (url.pathname === "/api/banner" && request.method === "GET") {
       const files = await tree(env);
       const banner = files.find(f =>
@@ -387,7 +377,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Upload or replace banner
     if (url.pathname === "/api/banner" && request.method === "POST") {
       const body = await request.json();
       const ext = String(body.extension || "").toLowerCase();
@@ -443,7 +432,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Delete banner
     if (url.pathname === "/api/banner" && request.method === "DELETE") {
       const files = await tree(env);
 
@@ -465,7 +453,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Upload product images
     if (url.pathname === "/api/images/upload" && request.method === "POST") {
       const body = await request.json();
       const paths = Array.isArray(body.files) ? body.files : [body];
@@ -514,7 +501,6 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
-    // Delete product image
     if (url.pathname === "/api/images/delete" && request.method === "POST") {
       const body = await request.json();
 
