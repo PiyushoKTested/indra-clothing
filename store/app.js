@@ -346,6 +346,8 @@ function route() {
 
   // HOMEPAGE
   else {
+    const spotlightProducts = PRODUCTS.filter(p => p.images && p.images.length).slice(0, 8);
+    const firstSpotlight = spotlightProducts[0];
     app.innerHTML = `
       <section class="hero hero-campaign hero-image-only" aria-label="INDRA CLOTHING — The New Era campaign">
         <a class="hero-campaign-image-link" href="#shop" aria-label="Shop the INDRA collection">
@@ -409,6 +411,26 @@ function route() {
             <video src="videos/First%20Video.mp4" playsinline controls preload="metadata"></video>
             <h3>THE INDRA EDIT</h3>
           </article>
+          <article class="home-product-spotlight">
+            <a class="home-product-spotlight-link" href="#shop" aria-label="Explore featured INDRA products">
+              <div class="home-product-spotlight-image">
+                <img
+                  id="home-spotlight-image"
+                  src="${firstSpotlight ? firstSpotlight.images[0] : ''}"
+                  alt="${firstSpotlight ? firstSpotlight.name : 'INDRA featured collection'}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                >
+                <span class="home-product-spotlight-index">01 / ${String(spotlightProducts.length).padStart(2, '0')}</span>
+              </div>
+              <div class="home-product-spotlight-copy">
+                <span>THE INDRA SELECTION</span>
+                <h3 id="home-spotlight-name">${firstSpotlight ? firstSpotlight.name : 'Featured pieces'}</h3>
+                <p>Discover the pieces worth a closer look.</p>
+                <b>EXPLORE THE COLLECTION ↗</b>
+              </div>
+            </a>
+          </article>
           <article class="home-video-card">
             <video src="videos/Hoodies.mp4" playsinline controls preload="metadata"></video>
             <h3>HOODIE COLLECTION</h3>
@@ -452,6 +474,42 @@ function route() {
 
   scrollTo(0, 0);
   setupCollectionVideos();
+  setupProductSpotlight();
+}
+
+// Automatically rotate through real product photos in the collection feature
+function setupProductSpotlight() {
+  if (window.__homeSpotlightTimer) {
+    clearInterval(window.__homeSpotlightTimer);
+    window.__homeSpotlightTimer = null;
+  }
+
+  const image = $('#home-spotlight-image');
+  const name = $('#home-spotlight-name');
+  if (!image || !name) return;
+
+  const featured = PRODUCTS.filter(p => p.images && p.images.length).slice(0, 8);
+  if (featured.length < 2) return;
+
+  let index = 0;
+  const showNext = () => {
+    index = (index + 1) % featured.length;
+    const item = featured[index];
+    image.classList.add('is-changing');
+
+    window.setTimeout(() => {
+      image.src = item.images[0];
+      image.alt = item.name;
+      name.textContent = item.name;
+      const counter = document.querySelector('.home-product-spotlight-index');
+      if (counter) counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(featured.length).padStart(2, '0');
+      image.classList.remove('is-changing');
+    }, 380);
+  };
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.__homeSpotlightTimer = window.setInterval(showNext, 3800);
+  }
 }
 
 // PRODUCT DETAILS
