@@ -2197,3 +2197,76 @@ header nav a {
 @media (prefers-reduced-motion: reduce) {
   #app .campaign-art img { animation: none; }
 }
+
+
+/* FIX: full-width campaign composition with product-only artwork */
+#app .hero-campaign {
+  min-height: min(690px, calc(100svh - 110px));
+  padding: clamp(22px, 2.8vw, 40px) clamp(24px, 5vw, 76px) 22px;
+}
+#app .campaign-copy { margin-top: clamp(18px, 2.2vw, 30px); }
+#app .campaign-copy h1 {
+  white-space: nowrap;
+  width: 100%;
+  font-size: clamp(46px, 7.1vw, 100px);
+  letter-spacing: -.055em;
+  line-height: .95;
+}
+#app .campaign-copy p { margin-top: 12px; }
+#app .campaign-art {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 1.5vw, 22px);
+  width: 100%;
+  max-width: 1250px;
+  height: clamp(260px, 34vw, 390px);
+  margin: 4px auto 0;
+  overflow: visible;
+}
+#app .campaign-art::after { bottom: 0; }
+#app .campaign-art .campaign-piece {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 18px 16px rgba(0,0,0,.42));
+  animation: campaignFloat 6s ease-in-out infinite;
+}
+#app .campaign-art .piece-hoodie { animation-delay: -.8s; }
+#app .campaign-art .piece-sweater { animation-delay: -2s; }
+#app .campaign-art .piece-jacket { animation-delay: -1.4s; }
+#app .campaign-art .piece-jeans { animation-delay: -2.8s; }
+#app .campaign-art .piece-shirt { animation-delay: -3.5s; }
+#app .campaign-footer { margin-top: 0; }
+@media (max-width: 700px) {
+  #app .hero-campaign {
+    min-height: min(680px, calc(100svh - 68px));
+    padding: 20px 14px 20px;
+  }
+  #app .campaign-copy { margin-top: 32px; }
+  #app .campaign-copy h1 {
+    white-space: nowrap;
+    font-size: clamp(39px, 10.5vw, 68px);
+  }
+  #app .campaign-art {
+    width: 100%;
+    height: clamp(245px, 64vw, 340px);
+    gap: 0;
+    margin: 12px auto 0;
+  }
+  #app .campaign-art .campaign-piece { min-width: 0; }
+}
+@media (max-width: 380px) {
+  #app .campaign-copy h1 { font-size: 38px; }
+}
