@@ -2977,3 +2977,12 @@ dialog .checkout-delivery-promise strong{color:#54142d}
 .henley-category-offer strong{font-size:11px;letter-spacing:2px;color:#e1bd8c}
 .henley-category-offer span{font-size:clamp(21px,4vw,30px);font-weight:800;letter-spacing:.3px}
 .henley-category-offer small{font-size:12px;color:#e8d8d0;line-height:1.5}
+
+
+/* SHOP PRICE FILTER */
+#app .shop-tools{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:18px 0 20px}
+#app .shop-tools #q{flex:1 1 240px;min-width:0;margin:0}
+#app .price-filter{display:flex;flex:0 1 220px;flex-direction:column;gap:7px}
+#app .price-filter span{color:#8a6a50;font-size:9px;font-weight:800;letter-spacing:.16em}
+#app .price-filter select{width:100%;min-height:46px;padding:0 38px 0 13px;border:1px solid #d8c9ba;border-radius:3px;background:#fffdfa;color:#54142d;font:600 12px Montserrat, sans-serif}
+@media(max-width:600px){#app .shop-tools{align-items:stretch}#app .price-filter{flex:1 1 100%}#app .shop-tools #q{flex-basis:100%}}
