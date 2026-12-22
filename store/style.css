@@ -2583,3 +2583,10 @@ header:not(.site-header) {
   #app > section.about-page .about-values { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 18px; }
   #app > section.about-page .about-story p { font-size: 14px; }
 }
+
+/* About page social actions */
+#app > section.about-page .about-social-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px auto 0}
+#app > section.about-page .about-social-links .btn{margin:0;min-width:190px;text-align:center}
+#app > section.about-page .about-social-links .about-instagram{background:#fbf7f1;color:#54142d;border:1px solid #b89469}
+#app > section.about-page .about-social-links .about-instagram span{display:block;margin-top:4px;font-size:10px;letter-spacing:.06em;font-weight:600}
+@media(max-width:600px){#app > section.about-page .about-social-links{flex-direction:column;align-items:stretch}#app > section.about-page .about-social-links .btn{width:100%;box-sizing:border-box}}
