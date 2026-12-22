@@ -2475,3 +2475,111 @@ header:not(.site-header) {
 #app .about-story .about-location{font-size:13px}
 #app .about-story .btn{display:flex;width:fit-content;margin:24px auto 0}
 @media(max-width:600px){#app .about-story{padding:27px 20px}#app .about-story p{font-size:14px;line-height:1.8}#app .about-values{gap:10px;font-size:10px}}
+
+
+/* ABOUT PAGE — strong editorial layout and readable visual hierarchy */
+#app > section.about-page {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: clamp(42px, 7vw, 88px) clamp(20px, 7vw, 104px);
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.75), transparent 55%),
+    #f1e8dc;
+}
+#app > section.about-page > h1 {
+  max-width: 900px;
+  margin: 0 auto 28px;
+  color: #54142d;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(38px, 5.5vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  text-align: center;
+}
+#app > section.about-page .about-story {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 66px);
+  overflow: hidden;
+  background: #fbf7f1;
+  border: 1px solid rgba(84,20,45,.13);
+  border-top: 3px solid #8a2948;
+  border-radius: 4px;
+  box-shadow: 0 22px 60px rgba(61,35,28,.09);
+}
+#app > section.about-page .about-story::before {
+  content: "THE INDRA STANDARD";
+  display: block;
+  margin: 0 0 28px;
+  color: #a78352;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .28em;
+  text-align: center;
+}
+#app > section.about-page .about-story p {
+  max-width: 720px;
+  margin: 0 auto 22px;
+  color: #6d5b52;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.9;
+  text-align: center;
+}
+#app > section.about-page .about-story .about-lead {
+  margin-bottom: 28px;
+  color: #54142d;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(25px, 3.1vw, 37px);
+  line-height: 1.4;
+}
+#app > section.about-page .about-story .about-lead strong {
+  color: #8a2948;
+}
+#app > section.about-page .about-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 10px;
+  margin: 38px 0;
+  padding: 24px 0;
+  border-top: 1px solid #d7c3a6;
+  border-bottom: 1px solid #d7c3a6;
+}
+#app > section.about-page .about-values span {
+  display: block;
+  color: #54142d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-align: center;
+}
+#app > section.about-page .about-values i { display: none; }
+#app > section.about-page .about-signoff {
+  margin-top: 34px;
+  color: #54142d;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.35;
+}
+#app > section.about-page .about-location {
+  font-size: 13px;
+}
+#app > section.about-page .about-story .btn {
+  display: flex;
+  width: fit-content;
+  min-width: 190px;
+  justify-content: center;
+  margin: 28px auto 0;
+  padding: 17px 25px;
+  letter-spacing: .14em;
+}
+@media (max-width: 650px) {
+  #app > section.about-page { padding: 38px 16px 52px; }
+  #app > section.about-page > h1 { margin-bottom: 22px; font-size: 39px; }
+  #app > section.about-page .about-story { padding: 30px 20px; }
+  #app > section.about-page .about-values { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 18px; }
+  #app > section.about-page .about-story p { font-size: 14px; }
+}
