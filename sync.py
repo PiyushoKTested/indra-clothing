@@ -14,6 +14,8 @@ cats = re.findall(
 )
 
 items = {}
+size_metadata_path = root / "product-sizes.json"
+size_metadata = json.loads(size_metadata_path.read_text(encoding="utf-8")) if size_metadata_path.exists() else {}
 covers = {}
 subcovers = {}
 banners = []
@@ -77,6 +79,9 @@ for cat in cats:
             )
 
         items[key]["images"].append(url)
+
+        if key in size_metadata:
+            items[key]["sizes"] = size_metadata[key]
 
 # Automatic category cover fallback
 for cat in cats:
