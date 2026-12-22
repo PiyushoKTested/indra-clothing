@@ -359,8 +359,8 @@ function route() {
       <section class="hero hero-campaign hero-image-only" aria-label="INDRA CLOTHING — The New Era campaign">
         <a class="hero-campaign-image-link" href="#shop" aria-label="Shop the INDRA collection">
           <picture class="hero-campaign-picture">
-            <source media="(max-width: 700px)" srcset="/images/hero-mobile.webp">
-            <img src="/images/hero.jpg" alt="INDRA CLOTHING — The New Era campaign" fetchpriority="high" onerror="this.style.display='none'">
+            
+            <img src="${window.HOME_BANNER || '/images/hero.jpg'}" alt="INDRA CLOTHING — The New Era campaign" fetchpriority="high" onerror="this.style.display='none'">
           </picture>
         </a>
       </section>
