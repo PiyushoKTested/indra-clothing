@@ -121,7 +121,6 @@ const text = {
       <p class="about-location">Visit us at ${C.address}, or connect with us on WhatsApp.</p>
       <div class="about-social-links">
         <a class="btn" href="https://wa.me/${C.whatsappNumber}" target="_blank" rel="noopener">CHAT WITH INDRA</a>
-        <a class="btn about-instagram" href="https://www.instagram.com/indraclothing96/" target="_blank" rel="noopener noreferrer" aria-label="Visit Indra Clothing on Instagram">FOLLOW ON INSTAGRAM <span>@indraclothing96</span></a>
       </div>
     </div>`
   ],
@@ -148,6 +147,10 @@ const text = {
           target="_blank" rel="noopener">
           Chat on WhatsApp
        </a>
+     </p>
+     <p class="contact-instagram">
+       Follow our latest arrivals and updates:
+       <a href="https://www.instagram.com/indraclothing96/" target="_blank" rel="noopener noreferrer">@indraclothing96 ↗</a>
      </p>`
   ]
 };
