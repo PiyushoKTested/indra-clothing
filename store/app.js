@@ -333,7 +333,7 @@ function route() {
     app.innerHTML = `
       <section class="hero hero-campaign hero-image-only" aria-label="INDRA CLOTHING — The New Era campaign">
         <a class="hero-campaign-image-link" href="#shop" aria-label="Shop the INDRA collection">
-          <img src="images/indra-hero-campaign.jpg" alt="INDRA THE NEW ERA streetwear campaign featuring a black hoodie, distressed sweater, leather jacket, washed jeans and oversized shirt floating against a smoky charcoal and burgundy studio background." fetchpriority="high">
+          <img src="images/hero.jpg" alt="INDRA THE NEW ERA streetwear campaign featuring a black hoodie, distressed sweater, leather jacket, washed jeans and oversized shirt floating against a smoky charcoal and burgundy studio background." fetchpriority="high">
         </a>
       </section>
 
