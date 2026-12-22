@@ -2433,3 +2433,33 @@ header nav a {
     font-size: 10px;
   }
 }
+
+
+/* FULL-BLEED ALIGNMENT — header and campaign hero share the exact viewport edges */
+html, body {
+  width: 100%;
+  overflow-x: clip;
+}
+header.site-header,
+header:not(.site-header) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+#app .hero-campaign.hero-image-only {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+#app .hero-campaign.hero-image-only .hero-campaign-image-link,
+#app .hero-campaign.hero-image-only img {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
