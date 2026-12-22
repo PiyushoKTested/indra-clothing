@@ -41,7 +41,7 @@ function headers(){return {"X-Admin-Password":$("password").value};}
 function msg(id,text){$(id).textContent=text;}
 function fillCategories(){for(const id of ["category","filter"]){Object.keys(CATS).forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$(id).append(o);});}}
 function fillSubs(){const cat=$("category").value,select=$("subcategory");select.replaceChildren(new Option("Main category folder",""));(CATS[cat]||[]).forEach(s=>select.add(new Option(s,s)));}
-function setConnected(ok){connected=ok;$("upload").disabled=!ok;$("refresh").disabled=!ok;}
+function setConnected(ok){connected=ok;$("upload").disabled=!ok;$("refresh").disabled=!ok;$("uploadBanner").disabled=!ok;$("deleteBanner").disabled=!ok||!currentBanner;}
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{...headers(),...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Request failed ("+r.status+")");return data;}
 async function connect(){if(!$("password").value){msg("authMessage","Enter your dashboard password.");return;}$("connect").disabled=true;$("connect").textContent="Connecting…";try{const data=await api("/api/images");images=data.images||[];const bannerData=await api("/api/banner");currentBanner=bannerData.banner||null;setConnected(true);$("uploadBanner").disabled=false;$("deleteBanner").disabled=!currentBanner;showBanner();msg("authMessage","Connected. "+images.length+" image files found.");render();}catch(e){setConnected(false);msg("authMessage","Could not connect: "+e.message);}finally{$("connect").disabled=false;$("connect").textContent="Connect to Image Library ↗";}}
 
