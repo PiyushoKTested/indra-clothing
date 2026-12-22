@@ -57,12 +57,16 @@ const wa = text =>
     'noopener'
   );
 
+const isHenley = p => p.category === "T-shirts" && p.sub === "Henley";
+const henleyOfferNote = `<span class="henley-offer-note">BUY 3 FOR ₹1,000</span>`;
+
 const card = p => `
   <div class="card">
     <button class="open" data-open="${p.code}">
       ${pic(p)}
       <b>${p.name}</b><br>
       <span class="card-price">${price(p)}</span>
+      ${isHenley(p) ? henleyOfferNote : ""}
     </button>
     <button
       class="heart"
@@ -550,6 +554,7 @@ function product(p) {
       <div>
         <h2>${p.name}</h2>
         <h3>${price(p)}</h3>
+        ${isHenley(p) ? `<p class="henley-offer-banner">SPECIAL OFFER: BUY ANY 3 HENLEY T-SHIRTS FOR ₹1,000</p>` : ""}
 
         <p>Product code: ${p.code}</p>
 
@@ -611,6 +616,7 @@ function showBag() {
       '<p>Your bag is empty. Add a piece and choose its size.</p>'
     }
 
+    ${bag.some(i => isHenley(find(i.code))) ? `<p class="henley-offer-banner">BUY 3 HENLEY T-SHIRTS FOR ₹1,000 — applied automatically at checkout.</p>` : ""}
     ${
       bag.length
         ? '<p><button class="solid" data-checkout>CONTINUE TO CHECKOUT</button></p>'
@@ -623,13 +629,26 @@ function showBag() {
 
 // CUSTOMER DETAILS + WHATSAPP CHECKOUT
 const SHIPPING_CHARGE = 100;
+const HENLEY_BUNDLE_SIZE = 3;
+const HENLEY_BUNDLE_PRICE = 1000;
 const money = amount => '₹' + Number(amount || 0).toLocaleString('en-IN');
-const orderSubtotal = items => items.reduce((sum, item) => sum + (Number(find(item.code)?.price) || 0), 0);
+const orderPricing = items => {
+  const henleys = items.filter(item => isHenley(find(item.code)));
+  const regularItems = items.filter(item => !isHenley(find(item.code)));
+  const bundleCount = Math.floor(henleys.length / HENLEY_BUNDLE_SIZE);
+  const henleyRemainder = henleys.length % HENLEY_BUNDLE_SIZE;
+  const remainderItems = henleyRemainder ? henleys.slice(-henleyRemainder) : [];
+  const hasUnpriced = regularItems.some(item => find(item.code)?.price == null || !Number.isFinite(Number(find(item.code)?.price))) || remainderItems.some(item => find(item.code)?.price == null || !Number.isFinite(Number(find(item.code)?.price)));
+  const regularTotal = regularItems.reduce((sum, item) => sum + (Number(find(item.code)?.price) || 0), 0);
+  const remainderTotal = remainderItems.reduce((sum, item) => sum + (Number(find(item.code)?.price) || 0), 0);
+  return { subtotal: regularTotal + bundleCount * HENLEY_BUNDLE_PRICE + remainderTotal, bundleCount, henleyCount: henleys.length, hasUnpriced };
+};
+const orderSubtotal = items => orderPricing(items).subtotal;
 
 function showCheckout(items) {
   checkoutItems = items.map(i => ({ code: i.code, size: i.size }));
-  const subtotal = orderSubtotal(checkoutItems);
-  const hasUnpriced = checkoutItems.some(i => find(i.code)?.price == null || !Number.isFinite(Number(find(i.code)?.price)));
+  const pricing = orderPricing(checkoutItems);
+  const { subtotal, hasUnpriced, bundleCount } = pricing;
   const summary = checkoutItems.map(i => {
     const p = find(i.code);
     return `<div class="checkout-line"><span><strong>${p.name}</strong><small>Size ${i.size}</small></span><b>${price(p)}</b></div>`;
@@ -665,6 +684,7 @@ function showCheckout(items) {
         <h3>Your selection</h3>
         <div class="checkout-lines">${summary}</div>
         <div class="checkout-totals">
+          ${bundleCount ? `<div><span>Henley offer (${bundleCount * 3} pieces)</span><strong>${money(bundleCount * HENLEY_BUNDLE_PRICE)}</strong></div>` : ""}
           <div><span>Subtotal</span><strong>${hasUnpriced ? 'To be confirmed' : money(subtotal)}</strong></div>
           <div><span>All-India shipping</span><strong>₹100</strong></div>
           <div class="checkout-grand-total"><span>Total</span><strong>${hasUnpriced ? 'To be confirmed' : money(subtotal + SHIPPING_CHARGE)}</strong></div>
@@ -819,10 +839,11 @@ document.addEventListener('submit', e => {
     const imageUrl = new URL(p.images[0], window.location.href).href;
     return 'Product: ' + p.name + '\nCode: ' + p.code + '\nSize: ' + i.size + '\nPrice: ' + price(p) + '\nProduct photo: ' + imageUrl;
   });
-  const subtotal = orderSubtotal(checkoutItems);
-  const hasUnpriced = checkoutItems.some(i => find(i.code)?.price == null || !Number.isFinite(Number(find(i.code)?.price)));
+  const pricing = orderPricing(checkoutItems);
+  const { subtotal, hasUnpriced, bundleCount } = pricing;
   const message = 'Hi INDRA CLOTHING! I would like to place an order.\n\n' + lines.join('\n\n') +
-    '\n\nORDER BILL\nSubtotal: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal)) +
+    '\n\nORDER BILL' + (bundleCount ? '\nHenley offer: ' + (bundleCount * 3) + ' pieces for ' + money(bundleCount * HENLEY_BUNDLE_PRICE) : '') +
+    '\nSubtotal: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal)) +
     '\nAll-India shipping: ₹100' +
     '\nOrder total: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal + SHIPPING_CHARGE)) +
     '\n\nCUSTOMER DETAILS\nName: ' + details.get('customerName') +
