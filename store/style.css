@@ -2628,3 +2628,124 @@ dialog[open]{animation:indraDialogIn .32s var(--indra-ease) both}
 .grid .card:nth-child(4n + 4){animation-delay:.15s}
 #wa:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(37,211,102,.25)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* PRODUCT DETAIL — elevated shopping and ordering experience */
+dialog {
+  width: min(1000px, calc(100vw - 32px));
+  max-width: 1000px;
+  max-height: min(88vh, 900px);
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid rgba(84,20,45,.14);
+  border-radius: 8px;
+  color: #3d302b;
+  background: #fbf8f3;
+  box-shadow: 0 28px 90px rgba(26,16,19,.28);
+}
+dialog::backdrop { background: rgba(25,18,20,.66); backdrop-filter: blur(5px); }
+dialog > button[data-close] {
+  display: block;
+  margin: 0 0 20px auto;
+  padding: 9px 14px;
+  border: 1px solid #d8c9ba;
+  background: transparent;
+  color: #54142d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+dialog .two {
+  display: grid;
+  grid-template-columns: minmax(0,1.05fr) minmax(280px,.95fr);
+  gap: clamp(22px,4vw,48px);
+  align-items: start;
+}
+dialog .two > div:first-child .pic {
+  overflow: hidden;
+  background: #eee7df;
+}
+dialog .two > div:first-child .pic img {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+}
+dialog .two h2 {
+  margin: 4px 0 12px;
+  color: #54142d;
+  font-family: var(--serif, Georgia,serif);
+  font-size: clamp(27px,3vw,40px);
+  line-height: 1.12;
+  font-weight: 500;
+}
+dialog .two h3 {
+  margin: 0 0 18px;
+  color: #8a2948;
+  font-size: 20px;
+  font-weight: 700;
+}
+dialog .two p {
+  color: #76675e;
+  font-size: 13px;
+  line-height: 1.75;
+}
+dialog .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 14px 0 22px;
+}
+dialog .chips button {
+  min-width: 46px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #d8c9ba;
+  border-radius: 3px;
+  background: #fffdfa;
+  color: #54142d;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all .2s ease;
+}
+dialog .chips button[aria-pressed="true"] {
+  border-color: #54142d;
+  background: #54142d;
+  color: #fff;
+}
+dialog .product-actions { margin-top: 25px; }
+dialog .product-actions .solid,
+dialog .product-whatsapp {
+  display: flex;
+  width: 100%;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+dialog .product-whatsapp {
+  border: 1px solid #54142d;
+  background: transparent;
+  color: #54142d;
+}
+dialog .product-whatsapp:hover {
+  background: #54142d;
+  color: white;
+}
+dialog .product-help {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px !important;
+}
+@media(max-width:700px) {
+  dialog { width: calc(100vw - 18px); max-height: 92vh; padding: 17px; }
+  dialog .two { grid-template-columns: 1fr; gap: 20px; }
+  dialog .two > div:first-child .pic img { max-height: 42vh; }
+  dialog .two h2 { font-size: 29px; }
+}
