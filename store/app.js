@@ -499,9 +499,15 @@ function product(p) {
           `).join('')}
         </div>
 
-        <button class="solid" data-add="${p.code}">
-          Add to bag
-        </button>
+        <div class="product-actions">
+          <button class="solid" data-add="${p.code}">
+            ADD TO BAG
+          </button>
+          <button class="product-whatsapp" data-order-now="${p.code}">
+            ORDER THIS PIECE ON WHATSAPP <span>↗</span>
+          </button>
+          <p class="product-help">Not sure about sizing? Message us and we'll help you choose.</p>
+        </div>
 
       </div>
     </div>
@@ -633,6 +639,22 @@ document.addEventListener('click', e => {
 
     d.querySelector('.pic').outerHTML =
       pic(find(code), k.img);
+  }
+
+  // DIRECT WHATSAPP ORDER FROM PRODUCT DETAILS
+  else if (k.orderNow) {
+    const s = d.querySelector('[data-size][aria-pressed="true"]');
+    if (!s) {
+      toast('Please choose your size first');
+      return;
+    }
+    const p = find(k.orderNow);
+    wa(`Hi Indra Clothing! I'd like to order this piece:
+Product: ${p.name}
+Code: ${p.code}
+Size: ${s.dataset.size}
+Price: ${price(p)}
+Please confirm availability and delivery details.`);
   }
 
   // ADD TO BAG
