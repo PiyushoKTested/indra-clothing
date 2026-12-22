@@ -331,21 +331,28 @@ function route() {
   // HOMEPAGE
   else {
     app.innerHTML = `
-      <section class="hero">
-        <div>
-          <span class="hero-kicker">THE WINTER EDIT · INDRA CLOTHING</span>
-          <h1>Your style.<br>Your season.</h1>
-          <p>Thoughtfully picked everyday fashion and winter layers. Find the pieces that feel like you.</p>
-          <a class="btn" href="#shop">EXPLORE THE COLLECTION</a>
-          <a class="ghost" href="#about">Discover INDRA</a>
+      <section class="hero hero-campaign" aria-labelledby="hero-title">
+        <div class="campaign-meta">
+          <span>INDRA CLOTHING — LIMITED EDITION</span>
+          <span>EST. 2026</span>
         </div>
-
-        <img
-          src="images/hero.jpg"
-          alt="Winter fashion from the INDRA CLOTHING collection"
-          fetchpriority="high"
-          onerror="this.remove()"
-        >
+        <div class="campaign-copy">
+          <span class="hero-kicker">THE WINTER EDIT · INDRA CLOTHING</span>
+          <h1 id="hero-title">THE NEW ERA</h1>
+          <p>A new chapter of elevated essentials and statement silhouettes.</p>
+        </div>
+        <div class="campaign-art" role="img" aria-label="A curated collection of INDRA streetwear essentials displayed against a dramatic charcoal studio backdrop">
+          <img src="images/hero.jpg" alt="" fetchpriority="high">
+        </div>
+        <div class="campaign-footer">
+          <span class="campaign-drop">COLLECTION 01 / DROP 26</span>
+          <div class="campaign-actions">
+            <span>NEVER BASIC. ALWAYS ORIGINAL.</span>
+            <a class="campaign-cta" href="#shop">SHOP THE COLLECTION <span aria-hidden="true">→</span></a>
+            <a class="campaign-explore" href="#shop">EXPLORE COLLECTION ↓</a>
+          </div>
+          <span class="campaign-season">AUTUMN / WINTER</span>
+        </div>
       </section>
 
       <ul class="usp" aria-label="Shopping highlights">
