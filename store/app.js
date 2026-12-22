@@ -649,9 +649,11 @@ function showCheckout(items) {
   checkoutItems = items.map(i => ({ code: i.code, size: i.size }));
   const pricing = orderPricing(checkoutItems);
   const { subtotal, hasUnpriced, bundleCount } = pricing;
+  let henleySummaryIndex = 0;
   const summary = checkoutItems.map(i => {
     const p = find(i.code);
-    return `<div class="checkout-line"><span><strong>${p.name}</strong><small>Size ${i.size}</small></span><b>${price(p)}</b></div>`;
+    const includedInBundle = isHenley(p) && henleySummaryIndex++ < bundleCount * HENLEY_BUNDLE_SIZE;
+    return `<div class="checkout-line"><span><strong>${p.name}</strong><small>Size ${i.size}${includedInBundle ? " · Included in Henley 3-for-₹1,000 offer" : ""}</small></span><b>${price(p)}</b></div>`;
   }).join('');
   d.innerHTML = `
     <button data-close>Close</button>
