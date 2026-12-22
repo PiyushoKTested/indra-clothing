@@ -66,7 +66,7 @@ async function api(request,env,url){
   try{
     if(url.pathname==="/api/images"&&request.method==="GET"){
       const files=await tree(env);
-      return json({images:files.filter(f=>f.path.startsWith("images/")&&IMAGE_EXT.test(f.path)).map(f=>({path:f.path,sha:f.sha}))},200,origin,env);
+      return json({images:files.filter(f=>f.path.startsWith("images/")&&!f.path.startsWith("images/banners/")&&IMAGE_EXT.test(f.path)).map(f=>({path:f.path,sha:f.sha}))},200,origin,env);
     }
     if(url.pathname==="/api/banner"&&request.method==="GET"){
       const files=await tree(env);
@@ -79,7 +79,7 @@ async function api(request,env,url){
       if(!["jpg","jpeg","png","webp"].includes(ext)||typeof body.contentBase64!=="string")return json({error:"Choose a JPG, PNG or WebP banner."},400,origin,env);
       if(body.contentBase64.length>11_200_000)return json({error:"Banner must be 8 MB or smaller."},413,origin,env);
       const path="images/banners/homepage."+ext;
-      const result=await gh(env,path,{method:"PUT",body:JSON.stringify({message:"Admin: update homepage banner",content:body.contentBase64})});
+      let existing=null;try{existing=await gh(env,path);}catch(e){if(!String(e.message).includes("Not Found"))throw e;}\n      const result=await gh(env,path,{method:"PUT",body:JSON.stringify({message:"Admin: update homepage banner",content:body.contentBase64,...(existing?.sha?{sha:existing.sha}:{})})});
       const files=await tree(env);
       for(const old of files.filter(f=>f.path.startsWith("images/banners/")&&f.path!==path&&IMAGE_EXT.test(f.path))){
         await gh(env,old.path,{method:"DELETE",body:JSON.stringify({message:"Admin: replace homepage banner",sha:old.sha})});
