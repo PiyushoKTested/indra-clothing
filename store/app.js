@@ -127,7 +127,7 @@ const text = {
 
   shipping: [
     'Shipping and returns',
-    '<p>We deliver all over India. Message us on WhatsApp to confirm delivery charges, delivery time and returns before you order.</p>'
+    '<div class="shipping-policy"><p class="shipping-policy-lead">DELIVERING ACROSS INDIA</p><h2>One flat shipping fee. Every order.</h2><p>Shipping is a flat <strong>₹100</strong> anywhere in India. Your checkout total includes this charge before you confirm your order on WhatsApp.</p><p>Our team will confirm product availability, dispatch details and payment options with you directly.</p></div>'
   ],
 
   contact: [
@@ -613,31 +613,56 @@ function showBag() {
 }
 
 // CUSTOMER DETAILS + WHATSAPP CHECKOUT
+const SHIPPING_CHARGE = 100;
+const money = amount => '₹' + Number(amount || 0).toLocaleString('en-IN');
+const orderSubtotal = items => items.reduce((sum, item) => sum + (Number(find(item.code)?.price) || 0), 0);
+
 function showCheckout(items) {
   checkoutItems = items.map(i => ({ code: i.code, size: i.size }));
+  const subtotal = orderSubtotal(checkoutItems);
+  const hasUnpriced = checkoutItems.some(i => find(i.code)?.price == null || !Number.isFinite(Number(find(i.code)?.price)));
   const summary = checkoutItems.map(i => {
     const p = find(i.code);
-    return '<p>' + p.name + ' — size ' + i.size + ' — ' + price(p) + '</p>';
+    return `<div class="checkout-line"><span><strong>${p.name}</strong><small>Size ${i.size}</small></span><b>${price(p)}</b></div>`;
   }).join('');
-  d.innerHTML = '<button data-close>Close</button>' +
-    '<h2>Delivery details</h2>' +
-    '<p>Enter your details to send your order to INDRA on WhatsApp.</p>' +
-    '<div class="checkout-summary"><h3>Your order</h3>' + summary + '</div>' +
-    '<form id="checkout-form">' +
-    '<label for="checkout-name">Full name</label>' +
-    '<input id="checkout-name" name="customerName" autocomplete="name" required placeholder="Your full name">' +
-    '<label for="checkout-phone">Mobile number</label>' +
-    '<input id="checkout-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10-digit mobile number">' +
-    '<label for="checkout-address">House no. / Street / Area</label>' +
-    '<textarea id="checkout-address" name="address" autocomplete="street-address" required placeholder="Complete delivery address"></textarea>' +
-    '<label for="checkout-city">City</label>' +
-    '<input id="checkout-city" name="city" autocomplete="address-level2" required placeholder="City">' +
-    '<label for="checkout-state">State</label>' +
-    '<input id="checkout-state" name="state" autocomplete="address-level1" required placeholder="State">' +
-    '<label for="checkout-pin">PIN code</label>' +
-    '<input id="checkout-pin" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" required placeholder="6-digit PIN code">' +
-    '<button class="solid" type="submit">CONFIRM ORDER ON WHATSAPP ↗</button></form>' +
-    '<p class="product-help">Your order is not placed until you send the WhatsApp message. INDRA will confirm availability, delivery charges and payment details.</p>';
+  d.innerHTML = `
+    <button data-close>Close</button>
+    <div class="checkout-head">
+      <span class="checkout-kicker">INDRA / YOUR ORDER</span>
+      <h2>Checkout</h2>
+      <p>Enter your delivery details. Your order will be sent directly to our team on WhatsApp.</p>
+      <div class="checkout-steps"><span class="is-current">01 <b>DELIVERY DETAILS</b></span><i></i><span>02 <b>WHATSAPP CONFIRMATION</b></span></div>
+    </div>
+    <div class="checkout-layout">
+      <form id="checkout-form" class="checkout-form">
+        <h3>Where should we deliver?</h3>
+        <label for="checkout-name">Full name</label>
+        <input id="checkout-name" name="customerName" autocomplete="name" required placeholder="Your full name">
+        <label for="checkout-phone">Mobile number</label>
+        <input id="checkout-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10-digit mobile number">
+        <label for="checkout-address">House no. / Street / Area</label>
+        <textarea id="checkout-address" name="address" autocomplete="street-address" required placeholder="Complete delivery address"></textarea>
+        <div class="checkout-field-pair">
+          <div><label for="checkout-city">City</label><input id="checkout-city" name="city" autocomplete="address-level2" required placeholder="City"></div>
+          <div><label for="checkout-state">State</label><input id="checkout-state" name="state" autocomplete="address-level1" required placeholder="State"></div>
+        </div>
+        <label for="checkout-pin">PIN code</label>
+        <input id="checkout-pin" name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" required placeholder="6-digit PIN code">
+        <button class="solid checkout-primary" type="submit">SEND ORDER ON WHATSAPP ↗</button>
+        <p class="checkout-disclaimer">Your order is confirmed only after you send the WhatsApp message and our team verifies availability and payment.</p>
+      </form>
+      <aside class="checkout-order">
+        <span class="checkout-kicker">ORDER SUMMARY</span>
+        <h3>Your selection</h3>
+        <div class="checkout-lines">${summary}</div>
+        <div class="checkout-totals">
+          <div><span>Subtotal</span><strong>${hasUnpriced ? 'To be confirmed' : money(subtotal)}</strong></div>
+          <div><span>All-India shipping</span><strong>₹100</strong></div>
+          <div class="checkout-grand-total"><span>Total</span><strong>${hasUnpriced ? 'To be confirmed' : money(subtotal + SHIPPING_CHARGE)}</strong></div>
+        </div>
+        <div class="checkout-delivery-promise"><span>✦</span><p><strong>Delivery across India</strong><br>Flat ₹100 shipping on every order.</p></div>
+      </aside>
+    </div>`;
   if (!d.open) d.showModal();
 }
 // BAG COUNT
@@ -785,12 +810,17 @@ document.addEventListener('submit', e => {
     const imageUrl = new URL(p.images[0], window.location.href).href;
     return 'Product: ' + p.name + '\nCode: ' + p.code + '\nSize: ' + i.size + '\nPrice: ' + price(p) + '\nProduct photo: ' + imageUrl;
   });
-  const message = 'Hi INDRA CLOTHING! I would like to place an order.\n\n' + lines.join('\n\n') +
-    '\n\nCUSTOMER DETAILS\nName: ' + details.get('customerName') +
-    '\nMobile: ' + details.get('phone') + '\nAddress: ' + details.get('address') +
-    '\nCity: ' + details.get('city') + '\nState: ' + details.get('state') +
-    '\nPIN code: ' + details.get('pincode') +
-    '\n\nPlease confirm availability, final amount including delivery, and payment details.';
+  const subtotal = orderSubtotal(checkoutItems);
+  const hasUnpriced = checkoutItems.some(i => find(i.code)?.price == null || !Number.isFinite(Number(find(i.code)?.price)));
+  const message = 'Hi INDRA CLOTHING! I would like to place an order.\\n\\n' + lines.join('\\n\\n') +
+    '\\n\\nORDER BILL\\nSubtotal: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal)) +
+    '\\nAll-India shipping: ₹100' +
+    '\\nOrder total: ' + (hasUnpriced ? 'To be confirmed' : money(subtotal + SHIPPING_CHARGE)) +
+    '\\n\\nCUSTOMER DETAILS\\nName: ' + details.get('customerName') +
+    '\\nMobile: ' + details.get('phone') + '\\nAddress: ' + details.get('address') +
+    '\\nCity: ' + details.get('city') + '\\nState: ' + details.get('state') +
+    '\\nPIN code: ' + details.get('pincode') +
+    '\\n\\nPlease confirm product availability and payment details.';
   wa(message);
 });
 
