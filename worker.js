@@ -66,6 +66,36 @@ async function api(request,env,url){
   if(!url.pathname.startsWith("/api/"))return null;
   if(request.headers.get("X-Admin-Password")!==env.ADMIN_PASSWORD)return json({error:"Incorrect owner password."},401,origin,env);
   try{
+    if(url.pathname==="/api/categories"&&request.method==="GET"){
+      const file=await gh(env,"catalog.js");
+      const source=decodeURIComponent(escape(atob(file.content.replace(/\s/g,""))));
+      const match=source.match(/window\.CATEGORIES\s*=\s*(\[[^;]*\])/);
+      const subMatch=source.match(/window\.SUBCATEGORIES\s*=\s*(\{[^;]*\})/);
+      if(!match)throw new Error("Could not read category list from catalog.js.");
+      return json({categories:JSON.parse(match[1]),subcategories:subMatch?JSON.parse(subMatch[1]):{}},200,origin,env);
+    }
+    if(url.pathname==="/api/categories/delete"&&request.method==="POST"){
+      const body=await request.json();
+      const category=String(body.category||"");
+      if(!CATEGORIES.includes(category))return json({error:"Unknown category."},400,origin,env);
+      const files=await tree(env);
+      const targets=files.filter(f=>f.path.startsWith("images/"+category+"/")&&IMAGE_EXT.test(f.path));
+      for(const file of targets){
+        await gh(env,file.path,{method:"DELETE",body:JSON.stringify({message:"Admin: delete category "+category,sha:file.sha})});
+      }
+      const catalog=await gh(env,"catalog.js");
+      let source=decodeURIComponent(escape(atob(catalog.content.replace(/\s/g,""))));
+      const catLine=source.match(/window\.CATEGORIES\s*=\s*(\[[^;]*\])/);
+      const subLine=source.match(/window\.SUBCATEGORIES\s*=\s*(\{[^;]*\})/);
+      if(!catLine)throw new Error("Could not update catalog.js category list.");
+      const cats=JSON.parse(catLine[1]).filter(c=>c!==category);
+      const subs=subLine?JSON.parse(subLine[1]):{};
+      delete subs[category];
+      source=source.replace(catLine[0],"window.CATEGORIES = "+JSON.stringify(cats));
+      if(subLine)source=source.replace(subLine[0],"window.SUBCATEGORIES = "+JSON.stringify(subs));
+      await gh(env,"catalog.js",{method:"PUT",body:JSON.stringify({message:"Admin: remove category "+category,content:btoa(unescape(encodeURIComponent(source))),sha:catalog.sha})});
+      return json({message:category+" and "+targets.length+" image file(s) permanently deleted. Storefront category list updated."},200,origin,env);
+    }
     if(url.pathname==="/api/images"&&request.method==="GET"){
       const files=await tree(env);
       return json({images:files.filter(f=>f.path.startsWith("images/")&&!f.path.startsWith("images/banners/")&&IMAGE_EXT.test(f.path)).map(f=>({path:f.path,sha:f.sha}))},200,origin,env);
