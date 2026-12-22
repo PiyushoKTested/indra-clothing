@@ -11,7 +11,7 @@ const save = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)) } catch {}
 };
 
-let bag = load('bag'), liked = load('liked'), sub = '', q = '', priceFilter = 'all', checkoutItems = null;
+let bag = load('bag'), liked = load('liked'), sub = '', q = '', priceFilter = 'all', sizeFilter = 'all', checkoutItems = null;
 
 const find = c => PRODUCTS.find(p => p.code === c);
 
@@ -117,7 +117,8 @@ function grid() {
         (priceFilter === '500-999' && Number(p.price) >= 500 && Number(p.price) <= 999) ||
         (priceFilter === '1000-plus' && Number(p.price) >= 1000)
       ))
-    )
+    ) &&
+    (sizeFilter === 'all' || (Array.isArray(p.sizes) && p.sizes.map(String).includes(sizeFilter)))
   );
 
   $('#grid').innerHTML =
@@ -350,6 +351,21 @@ function route() {
               <option value="1000-plus">₹1,000 and above</option>
             </select>
           </label>
+          <label class="price-filter">
+            <span>FILTER BY SIZE</span>
+            <select id="size-filter" aria-label="Filter products by size">
+              <option value="all">All sizes</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="28">28</option>
+              <option value="30">30</option>
+              <option value="32">32</option>
+              <option value="34">34</option>
+              <option value="36">36</option>
+            </select>
+          </label>
         </div>
 
         <div class="chips">
@@ -377,6 +393,7 @@ function route() {
 
     $('#q').value = q;
     $('#price-filter').value = priceFilter;
+    $('#size-filter').value = sizeFilter;
 
     $('#q').oninput = e => {
       q = e.target.value;
@@ -385,6 +402,11 @@ function route() {
 
     $('#price-filter').onchange = e => {
       priceFilter = e.target.value;
+      grid();
+    };
+
+    $('#size-filter').onchange = e => {
+      sizeFilter = e.target.value;
       grid();
     };
 
