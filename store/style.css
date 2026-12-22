@@ -438,8 +438,19 @@ section h2 em {
 
 .card .price {
   color: var(--wine);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.card-price {
+  display: block;
+  margin-top: 5px;
+  color: var(--wine);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: .2px;
 }
 
 .heart {
@@ -860,6 +871,11 @@ footer a {
     font-size: 16px;
   }
 
+  .card-price,
+  .price {
+    font-size: 16px;
+  }
+
   .chips {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -961,6 +977,11 @@ footer a {
 
   .card h3 {
     font-size: 14px;
+  }
+
+  .card-price,
+  .price {
+    font-size: 15px;
   }
 
   .footer-main {
