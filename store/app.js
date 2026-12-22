@@ -57,9 +57,12 @@ const wa = text =>
     'noopener'
   );
 
-const isHenley = p => !!p && [
-  p.sub, p.name, p.code, p.category
-].some(value => String(value || '').toLowerCase().includes('henley'));
+const isHenley = (p, code = '') => {
+  const identity = [code, p?.code, p?.name, p?.sub, p?.category]
+    .map(value => String(value || '').toLowerCase())
+    .join(' ');
+  return identity.includes('henley');
+};
 const henleyOfferNote = `<span class="henley-offer-note">BUY 3 FOR ₹1,000</span>`;
 
 const card = p => `
@@ -621,7 +624,7 @@ function showBag() {
       '<p>Your bag is empty. Add a piece and choose its size.</p>'
     }
 
-    ${bag.some(i => isHenley(find(i.code))) ? `<p class="henley-offer-banner">BUY 3 HENLEY T-SHIRTS FOR ₹1,000 — applied automatically at checkout.</p>` : ""}
+    ${bag.some(i => isHenley(find(i.code), i.code)) ? `<p class="henley-offer-banner">BUY 3 HENLEY T-SHIRTS FOR ₹1,000 — applied automatically at checkout.</p>` : ""}
     ${
       bag.length
         ? '<p><button class="solid" data-checkout>CONTINUE TO CHECKOUT</button></p>'
@@ -638,8 +641,8 @@ const HENLEY_BUNDLE_SIZE = 3;
 const HENLEY_BUNDLE_PRICE = 1000;
 const money = amount => '₹' + Number(amount || 0).toLocaleString('en-IN');
 const orderPricing = items => {
-  const henleys = items.filter(item => isHenley(find(item.code) || { code: item.code }));
-  const regularItems = items.filter(item => !isHenley(find(item.code) || { code: item.code }));
+  const henleys = items.filter(item => isHenley(find(item.code), item.code));
+  const regularItems = items.filter(item => !isHenley(find(item.code), item.code));
   const bundleCount = Math.floor(henleys.length / HENLEY_BUNDLE_SIZE);
   const henleyRemainder = henleys.length % HENLEY_BUNDLE_SIZE;
   const remainderItems = henleyRemainder ? henleys.slice(-henleyRemainder) : [];
