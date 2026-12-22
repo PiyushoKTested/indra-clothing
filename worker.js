@@ -122,7 +122,7 @@ function slug(s) {
 }
 
 // Generate product data from images
-function makePhotos(files) {
+function makePhotos(files, productSizes = {}) {
   const items = {};
   const covers = {};
   const subcovers = {};
@@ -180,6 +180,7 @@ function makePhotos(files) {
       };
     }
 
+    if (Array.isArray(productSizes[key])) items[key].sizes = productSizes[key];
     items[key].images.push(url);
   }
 
@@ -249,7 +250,14 @@ async function api(request, env, url) {
 
   if (url.pathname === "/photos.js" && request.method === "GET") {
     try {
-      return new Response(makePhotos(await tree(env)), {
+      let productSizes = {};
+      try {
+        const metadata = await gh(env, "product-sizes.json");
+        productSizes = JSON.parse(decodeURIComponent(escape(atob(metadata.content.replace(/\s/g, "")))));
+      } catch (e) {
+        if (!String(e.message).includes("Not Found")) throw e;
+      }
+      return new Response(makePhotos(await tree(env), productSizes), {
         headers: {
           "Content-Type": "application/javascript; charset=utf-8",
           "Cache-Control": "no-store"
@@ -495,6 +503,26 @@ async function api(request, env, url) {
         });
       }
 
+      if (body.productSizes && typeof body.productSizes === "object") {
+        let metadata = {};
+        let existingMeta = null;
+        try {
+          existingMeta = await gh(env, "product-sizes.json");
+          metadata = JSON.parse(decodeURIComponent(escape(atob(existingMeta.content.replace(/\s/g, "")))));
+        } catch (e) {
+          if (!String(e.message).includes("Not Found")) throw e;
+        }
+        for (const [key, sizes] of Object.entries(body.productSizes)) {
+          if (!Array.isArray(sizes) || !sizes.length || sizes.some(s => !["S","M","L","XL","28","30","32","34","36"].includes(String(s)))) {
+            return json({ error: "Invalid product sizes." }, 400, origin, env);
+          }
+          metadata[key] = sizes.map(String);
+        }
+        await gh(env, "product-sizes.json", {
+          method: "PUT",
+          body: JSON.stringify({ message: "Admin: update product sizes", content: btoa(unescape(encodeURIComponent(JSON.stringify(metadata, null, 2)))), ...(existingMeta?.sha ? { sha: existingMeta.sha } : {}) })
+        });
+      }
       return json({
         message: "Images uploaded. The live product catalogue refreshes from GitHub automatically.",
         results
