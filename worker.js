@@ -52,7 +52,7 @@ function makePhotos(files){
     "window.SUBCOVERS = "+JSON.stringify(subcovers)+";\n"+
     "window.HOME_BANNER = "+JSON.stringify(homeBanner)+";\n"+
     "const REAL = "+JSON.stringify(Object.values(items))+";\n"+
-    "window.PRODUCTS = REAL.concat(window.PRODUCTS.filter(p => !REAL.some(r => r.category === p.category)));\n";
+    "window.PRODUCTS = REAL;\n";
 }
 async function api(request,env,url){
   const origin=request.headers.get("Origin")||"";
