@@ -11,7 +11,7 @@ const save = (k, v) => {
   try { localStorage.setItem(k, JSON.stringify(v)) } catch {}
 };
 
-let bag = load('bag'), liked = load('liked'), sub = '', q = '', checkoutItems = null;
+let bag = load('bag'), liked = load('liked'), sub = '', q = '', priceFilter = 'all', checkoutItems = null;
 
 const find = c => PRODUCTS.find(p => p.code === c);
 
@@ -110,7 +110,14 @@ function grid() {
     (!sub || p.sub === sub) &&
     (p.name + ' ' + p.category + ' ' + p.sub)
       .toLowerCase()
-      .includes(q.toLowerCase())
+      .includes(q.toLowerCase()) &&
+    (priceFilter === 'all' ||
+      (Number.isFinite(Number(p.price)) && (
+        (priceFilter === 'under-500' && Number(p.price) < 500) ||
+        (priceFilter === '500-999' && Number(p.price) >= 500 && Number(p.price) <= 999) ||
+        (priceFilter === '1000-plus' && Number(p.price) >= 1000)
+      ))
+    )
   );
 
   $('#grid').innerHTML =
@@ -327,12 +334,23 @@ function route() {
 
         <h1>${cat || 'Shop'}</h1>
 
-        <input
-          id="q"
-          type="search"
-          placeholder="Search jeans, hoodies..."
-          aria-label="Search"
-        >
+        <div class="shop-tools">
+          <input
+            id="q"
+            type="search"
+            placeholder="Search jeans, hoodies..."
+            aria-label="Search products"
+          >
+          <label class="price-filter">
+            <span>FILTER BY PRICE</span>
+            <select id="price-filter" aria-label="Filter products by price">
+              <option value="all">All prices</option>
+              <option value="under-500">Under ₹500</option>
+              <option value="500-999">₹500 – ₹999</option>
+              <option value="1000-plus">₹1,000 and above</option>
+            </select>
+          </label>
+        </div>
 
         <div class="chips">
           ${['', ...activeCategories, 'Saved']
@@ -358,9 +376,15 @@ function route() {
     `;
 
     $('#q').value = q;
+    $('#price-filter').value = priceFilter;
 
     $('#q').oninput = e => {
       q = e.target.value;
+      grid();
+    };
+
+    $('#price-filter').onchange = e => {
+      priceFilter = e.target.value;
       grid();
     };
 
