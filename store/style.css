@@ -2888,3 +2888,38 @@ dialog .checkout-delivery-promise strong{color:#54142d}
 .shipping-policy h2{color:#54142d;font:500 clamp(26px,4vw,38px) var(--serif,Georgia,serif)}
 .shipping-policy strong{color:#54142d}
 @media(max-width:700px){dialog:has(.checkout-head){width:calc(100vw - 16px);padding:16px;max-height:94vh}dialog .checkout-layout{grid-template-columns:1fr;gap:20px}dialog .checkout-order{order:-1;padding:17px}dialog .checkout-field-pair{grid-template-columns:1fr;gap:0}dialog .checkout-steps{gap:7px}dialog .checkout-steps i{width:18px}}
+
+
+/* PRODUCT CARDS — subtle editorial frame */
+#app .grid .card {
+  padding: 10px;
+  border: 1px solid rgba(84,20,45,.14);
+  border-radius: 5px;
+  background: #fffdf9;
+  box-shadow: 0 5px 18px rgba(55,35,25,.035);
+  transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+#app .grid .card:hover {
+  border-color: rgba(84,20,45,.38);
+  box-shadow: 0 14px 32px rgba(55,35,25,.10);
+}
+#app .grid .card .pic {
+  margin-bottom: 13px;
+  border: 1px solid rgba(84,20,45,.08);
+  border-radius: 2px;
+  background: #f1e9df;
+}
+#app .grid .card h3,
+#app .grid .card p,
+#app .grid .card .price {
+  margin-left: 3px;
+  margin-right: 3px;
+}
+#app .grid .card .heart {
+  top: 17px;
+  right: 17px;
+}
+@media(max-width:700px) {
+  #app .grid .card { padding: 7px; }
+  #app .grid .card .heart { top: 13px; right: 13px; }
+}
