@@ -369,6 +369,9 @@ function route() {
 
   // HOMEPAGE
   else {
+    const spotlightProducts = PRODUCTS.filter(p => p.images && p.images.length).slice(0, 8);
+    const firstSpotlight = spotlightProducts[0] || null;
+
     app.innerHTML = `
       <section class="hero hero-campaign hero-image-only" aria-label="INDRA CLOTHING — The New Era campaign">
         <a class="hero-campaign-image-link" href="#shop" aria-label="Shop the INDRA collection">
