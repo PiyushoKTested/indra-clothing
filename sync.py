@@ -88,7 +88,7 @@ for cat in cats:
     f"window.COVERS = {json.dumps(covers)};\n"
     f"window.SUBCOVERS = {json.dumps(subcovers)};\n"
     f"const REAL = {json.dumps(list(items.values()))};\n"
-    "window.PRODUCTS = REAL.concat(window.PRODUCTS.filter(p => !REAL.some(r => r.category === p.category)));\n",
+    "window.PRODUCTS = REAL;\n",
     encoding="utf-8"
 )
 
