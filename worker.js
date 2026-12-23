@@ -477,7 +477,7 @@ async function api(request, env, url) {
       const name = String(body.name || "");
       const ext = String(body.extension || "").toLowerCase();
       if (!["First Video.mp4", "Hoodies.mp4"].includes(name) ||
-          !["mp4", "webm", "mov"].includes(ext) ||
+          ext !== "mp4" ||
           typeof body.contentBase64 !== "string") {
         return json({ error: "Choose a valid collection video." }, 400, origin, env);
       }
