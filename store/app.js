@@ -478,7 +478,7 @@ function route() {
         </div>
         <div class="home-video-grid">
           <article class="home-video-card">
-            <video src="videos/First%20Video.mp4" playsinline controls preload="metadata"></video>
+            <video src="videos/First%20Video.mp4" playsinline controls preload="metadata" onerror="this.parentElement.hidden=true"></video>
             <h3>THE INDRA EDIT</h3>
           </article>
           <article class="home-product-spotlight">
@@ -502,7 +502,7 @@ function route() {
             </a>
           </article>
           <article class="home-video-card">
-            <video src="videos/Hoodies.mp4" playsinline controls preload="metadata"></video>
+            <video src="videos/Hoodies.mp4" playsinline controls preload="metadata" onerror="this.parentElement.hidden=true"></video>
             <h3>HOODIE COLLECTION</h3>
           </article>
         </div>
