@@ -547,39 +547,21 @@ function route() {
   setupProductSpotlight();
 }
 
-// Automatically rotate through real product photos in the collection feature
-function setupProductSpotlight() {
-  if (window.__homeSpotlightTimer) {
-    clearInterval(window.__homeSpotlightTimer);
-    window.__homeSpotlightTimer = null;
-  }
+// Collection videos only play when a customer presses their native Play control.
+function setupCollectionVideos() {
+  const section = $('.home-video-edit');
+  if (!section) return;
 
-  const image = $('#home-spotlight-image');
-  const name = $('#home-spotlight-name');
-  if (!image || !name) return;
-
-  const featured = PRODUCTS.filter(p => p.images && p.images.length).slice(0, 8);
-  if (featured.length < 2) return;
-
-  let index = 0;
-  const showNext = () => {
-    index = (index + 1) % featured.length;
-    const item = featured[index];
-    image.classList.add('is-changing');
-
-    window.setTimeout(() => {
-      image.src = item.images[0];
-      image.alt = item.name;
-      name.textContent = item.name;
-      const counter = document.querySelector('.home-product-spotlight-index');
-      if (counter) counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(featured.length).padStart(2, '0');
-      image.classList.remove('is-changing');
-    }, 380);
-  };
-
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.__homeSpotlightTimer = window.setInterval(showNext, 3800);
-  }
+  section.querySelectorAll('video').forEach(video => {
+    video.autoplay = false;
+    video.removeAttribute('autoplay');
+    video.pause();
+    video.addEventListener('play', () => {
+      section.querySelectorAll('video').forEach(other => {
+        if (other !== video) other.pause();
+      });
+    });
+  });
 }
 
 // PRODUCT DETAILS
