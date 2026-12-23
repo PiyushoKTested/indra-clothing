@@ -461,6 +461,70 @@ async function api(request, env, url) {
       }, 200, origin, env);
     }
 
+
+    if (url.pathname === "/api/videos" && request.method === "GET") {
+      const files = await tree(env);
+      const videos = {};
+      for (const name of ["First Video.mp4", "Hoodies.mp4"]) {
+        const file = files.find(f => f.path === "videos/" + name);
+        if (file) videos[name] = { path: file.path, sha: file.sha };
+      }
+      return json({ videos }, 200, origin, env);
+    }
+
+    if (url.pathname === "/api/videos" && request.method === "POST") {
+      const body = await request.json();
+      const name = String(body.name || "");
+      const ext = String(body.extension || "").toLowerCase();
+      if (!["First Video.mp4", "Hoodies.mp4"].includes(name) ||
+          !["mp4", "webm", "mov"].includes(ext) ||
+          typeof body.contentBase64 !== "string") {
+        return json({ error: "Choose a valid collection video." }, 400, origin, env);
+      }
+      if (body.contentBase64.length > 35_000_000) {
+        return json({ error: "Video must be 25 MB or smaller." }, 413, origin, env);
+      }
+      const path = "videos/" + name;
+      let existing = null;
+      try { existing = await gh(env, path); }
+      catch (e) { if (!String(e.message).includes("Not Found")) throw e; }
+      const result = await gh(env, path, {
+        method: "PUT",
+        body: JSON.stringify({
+          message: "Admin: upload collection video " + name,
+          content: body.contentBase64,
+          ...(existing?.sha ? { sha: existing.sha } : {})
+        })
+      });
+      const files = await tree(env);
+      const videos = {};
+      for (const n of ["First Video.mp4", "Hoodies.mp4"]) {
+        const f = files.find(x => x.path === "videos/" + n) || (n === name ? {path,sha:result.content?.sha}:null);
+        if (f) videos[n] = {path:f.path,sha:f.sha};
+      }
+      return json({message:"Collection video saved.",videos},200,origin,env);
+    }
+
+    if (url.pathname === "/api/videos" && request.method === "DELETE") {
+      const body = await request.json();
+      const name = String(body.name || "");
+      if (!["First Video.mp4", "Hoodies.mp4"].includes(name)) {
+        return json({error:"Unknown collection video."},400,origin,env);
+      }
+      const path = "videos/" + name;
+      let existing = null;
+      try { existing = await gh(env,path); }
+      catch(e) { if (!String(e.message).includes("Not Found")) throw e; }
+      if (existing?.sha) await gh(env,path,{method:"DELETE",body:JSON.stringify({message:"Admin: remove collection video "+name,sha:existing.sha})});
+      const files = await tree(env);
+      const videos = {};
+      for (const n of ["First Video.mp4","Hoodies.mp4"]) {
+        const f = files.find(x => x.path === "videos/" + n);
+        if (f) videos[n] = {path:f.path,sha:f.sha};
+      }
+      return json({message:"Collection video removed.",videos},200,origin,env);
+    }
+
     if (url.pathname === "/api/images/upload" && request.method === "POST") {
       const body = await request.json();
       const paths = Array.isArray(body.files) ? body.files : [body];
